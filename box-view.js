@@ -57,7 +57,7 @@
     try { dialog.showModal(); fitScene(); close.focus(); return true; } catch (_) { placeholder.replaceWith(scene); trigger.hidden = false; return false; }
   }
   trigger.addEventListener('click', openView);
-  // Menüdeki "Kutuda gör" sayfayı kaydırmadan kutuyu bu pencerede açar.
+  // Kutuyu tam ekran inceleme penceresinde açar.
   window.VoodoBoxView = { open: openView };
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {

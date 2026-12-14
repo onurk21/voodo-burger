@@ -906,6 +906,8 @@
   let revealEffect;
 
   function recommendBurger() {
+    // Ürün penceresindeki 3 boyutlu görünümde kutuya dokunmak başka burger önermez.
+    if (byId("item-box-stage") && !byId("item-box-stage").hidden) return;
     const options = burgerOptions.filter((option) => option !== suggestedBurger);
     const choice = options[Math.floor(Math.random() * options.length)];
     if (choice) revealBurger(choice, { suggestion: true });
@@ -973,7 +975,7 @@
     item?.focus({ preventScroll: true });
     item?.click();
   });
-  // Kutuda gör: 3B kutu ürün penceresinin içinde, fotoğrafın yerinde açılır; Kutuyu kapat aynı pencereye döner.
+  // 3 boyutlu gör: kutu ürün penceresinin içinde, fotoğrafın yerinde açılır; Kapat aynı pencereye döner.
   const itemBoxStage = byId("item-box-stage");
   const itemBoxSlot = byId("item-box-slot");
   const itemBoxClose = byId("item-box-close");
