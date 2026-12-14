@@ -224,6 +224,8 @@ a.contact-line:hover { text-decoration: underline; text-underline-offset: 4px; }
 .site-footer .brand-logo { width: 53px; height: 53px; }
 .site-footer .brand-name { font-size: 18px; }
 .footer-inner p { margin-right: auto; color: var(--soft-ink); font-size: 14px; }
+.footer-credit { border-top: 1px solid var(--rule); padding-block: 9px 14px; color: var(--soft-ink); font-size: 13px; text-align: center; }
+.footer-credit span { color: var(--red-deep); font: 700 26px/1 var(--script-font); white-space: nowrap; }
 
 dialog { position: fixed; inset: 0; margin: auto; max-height: calc(100dvh - 25px); color: var(--ink); border: 2px solid var(--ink); background: var(--paper); }
 dialog::backdrop { background: #261507b8; backdrop-filter: blur(3px); }
