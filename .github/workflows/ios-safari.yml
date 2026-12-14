@@ -20,8 +20,7 @@ jobs:
 
       - name: Araçlar
         run: |
-          command -v ffmpeg || brew install ffmpeg
-          python3 -m pip install --quiet --break-system-packages numpy || python3 -m pip install --quiet numpy
+          python3 -m pip install --quiet --break-system-packages numpy opencv-python-headless || python3 -m pip install --quiet numpy opencv-python-headless
 
       - name: iPhone simülatörünü aç
         run: |
