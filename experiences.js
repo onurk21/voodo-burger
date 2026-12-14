@@ -107,7 +107,7 @@
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const grillPhotos = {
       beef: 'assets/grill/ocak.webp',
-      chicken: 'assets/grill/ekmek.webp',
+      chicken: 'assets/grill/tavuk-fileto.webp',
       steak: 'assets/grill/antrikot.webp'
     };
     const grillSource = document.querySelector('script[data-grill-src]')?.dataset.grillSrc;
