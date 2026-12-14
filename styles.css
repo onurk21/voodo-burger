@@ -165,12 +165,13 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px s
 .text-link:hover { color: var(--red-deep); }
 
 .surprise { position: relative; isolation: isolate; background: var(--yellow); border-block: 1px solid var(--ink); }
-.surprise-inner { display: grid; grid-template-columns: 1.12fr .88fr; align-items: center; gap: clamp(25px, 5vw, 88px); padding: clamp(48px, 6vw, 87px) 0; }
+.surprise-inner { display: grid; grid-template-columns: 1.12fr .88fr; align-items: start; gap: clamp(25px, 5vw, 88px); padding: clamp(48px, 6vw, 87px) 0; }
 .surprise-visual { position: relative; width: 100%; max-width: 610px; aspect-ratio: 5 / 4; }
 #voodo-box { position: absolute; inset: 0; }
 .box-fallback { position: absolute; z-index: -1; top: 50%; left: 50%; width: min(76%, 360px); height: auto; transform: translate(-50%, -50%) rotate(-11deg); }
 .surprise-visual[data-mounted] .box-fallback { display: none; }
 .surprise h2 em { color: #ae2515; }
+.surprise-copy { margin-top: clamp(0px, 12vw - 108px, 64px); }
 .surprise-intro { max-width: 330px; margin-top: 24px; font-size: 18px; }
 .surprise-result { margin-top: 17px; padding-left: 13px; border-left: 3px solid var(--red-deep); }
 .surprise-result h3 { font-size: 24px; line-height: 1.05; }
@@ -180,6 +181,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px s
 .surprise-result-actions .text-link[aria-expanded="true"] { color: #862113; text-decoration-thickness: 2.5px; }
 .surprise-ingredients { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-block: 11px 0; padding-left: 17px; max-width: 350px; font-size: 13px; font-weight: 700; }
 .surprise-main-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 24px; }
+.surprise-main-actions button { touch-action: manipulation; }
 
 .gallery { padding-top: clamp(72px, 10vw, 145px); padding-bottom: clamp(72px, 10vw, 145px); }
 .gallery-head { margin-bottom: 31px; }

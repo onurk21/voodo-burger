@@ -348,23 +348,30 @@
   const boxSource = document.querySelector("script[data-voodo-box]")?.dataset.boxSrc;
   let boxLoading = false;
   let suggestedBurger;
+  let withSuggestionEffect = false;
 
   function recommendBurger() {
     const options = burgerOptions.filter((option) => option !== suggestedBurger);
     const choice = options[Math.floor(Math.random() * options.length)];
-    if (choice) revealBurger(choice);
+    if (choice) revealBurger(choice, true);
   }
 
-  function revealBurger(option) {
+  function revealBurger(option, suggestion = false) {
     suggestedBurger = option;
+    withSuggestionEffect = suggestion;
     byId("surprise-choice").textContent = option.dish.name;
     byId("surprise-detail").textContent = option.dish.description;
     surpriseResult.hidden = false;
     surpriseClose.hidden = false;
     surpriseOpen.querySelector("span").textContent = "Başka Öneri";
     updateLayerControl(false);
-    if (box) box.reveal(option.kind);
+    if (box) showInBox();
     else requestSurpriseBox();
+  }
+
+  function showInBox() {
+    if (withSuggestionEffect) box.reveal(suggestedBurger.kind, { suggestion: true });
+    else box.reveal(suggestedBurger.kind);
   }
 
   function updateLayerControl(exploded) {
@@ -427,7 +434,7 @@
       if (box) {
         boxHost.parentElement.setAttribute("data-mounted", "");
         surpriseLayers.hidden = !box.setExploded;
-        if (!surpriseResult.hidden) box.reveal(suggestedBurger.kind);
+        if (!surpriseResult.hidden) showInBox();
         updateBoxStatus("");
         return;
       }
