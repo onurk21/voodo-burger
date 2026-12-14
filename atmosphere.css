@@ -17,12 +17,15 @@
 .steam{opacity:.55;transform-box:fill-box;transform-origin:center}.steam path{fill:none;stroke:url(#steam-fade);stroke-width:3;stroke-linecap:round}
 .steam-two path{stroke-width:2}.steam-three path{stroke-width:2.4}
 .spark{fill:#ff9954;opacity:.75;transform-box:fill-box;transform-origin:center}.spark-b,.spark-e,.spark-h{fill:#ffd17d}.spark-c,.spark-g{fill:#ff6548}
+/* Duman ve kıvılcımlar yalnız fareli cihazlarda oynar: iOS Safari bu SVG animasyonlarını her karede yeniden çizip üstteki burger katmanını titretiyordu. */
+@media (hover:hover) and (pointer:fine){
 :root[data-theme="night"].atmosphere-active .steam-one{animation:steam-left 7.2s ease-in-out infinite alternate}
 :root[data-theme="night"].atmosphere-active .steam-two{animation:steam-right 9.1s ease-in-out -2s infinite alternate}
 :root[data-theme="night"].atmosphere-active .steam-three{animation:steam-left 8.3s ease-in-out -4s infinite alternate}
 :root[data-theme="night"].atmosphere-active .spark-a,:root[data-theme="night"].atmosphere-active .spark-d,:root[data-theme="night"].atmosphere-active .spark-g{animation:ember-left 5.7s ease-in-out -1s infinite}
 :root[data-theme="night"].atmosphere-active .spark-b,:root[data-theme="night"].atmosphere-active .spark-e,:root[data-theme="night"].atmosphere-active .spark-h{animation:ember-right 7.1s ease-in-out -3s infinite}
 :root[data-theme="night"].atmosphere-active .spark-c,:root[data-theme="night"].atmosphere-active .spark-f{animation:ember-left 8.2s ease-in-out -5s infinite}
+}
 :root[data-theme="night"] .hero-heading{filter:drop-shadow(0 0 9px #db422b55)}
 @keyframes steam-left{from{transform:translate(0,8px) scaleX(.9);opacity:.32}to{transform:translate(-9px,-12px) scaleX(1.08);opacity:.75}}
 @keyframes steam-right{from{transform:translate(0,7px) scaleX(1);opacity:.3}to{transform:translate(10px,-15px) scaleX(.85);opacity:.68}}
@@ -37,8 +40,9 @@
 :root[data-theme="night"] .contact{background:#46201c;color:#fff0d7;border-color:#79685b}
 :root[data-theme="night"] .contact h2 em,:root[data-theme="night"] .contact-spark{color:#ffc475}
 :root[data-theme="night"] .contact-photo{background:#fff3dd}
-:root[data-theme="night"] .menu-feature figcaption{color:#fff3dd}
-:root[data-theme="night"] .menu-tab:hover{background:#463328}
+:root[data-theme="night"] .menu-category img,:root[data-theme="night"] .menu-item-media,:root[data-theme="night"] .item-dialog-photo{background:#342219;border-color:#79685b;color:#ffc475}
+@media (hover:hover){:root[data-theme="night"] .menu-tab:hover{background:#463328}}
+:root[data-theme="night"] .menu-tab[aria-current="true"]{background:var(--ink);color:var(--paper)}
 :root[data-theme="night"] .round-button{color:inherit}
 :root[data-theme="night"] .round-button:hover{color:var(--paper)}
 :root[data-theme="night"] .pill-red{background:#a52d21;color:#fff3dd;border-color:#ff806c}

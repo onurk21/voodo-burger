@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iOS Safari testi</title>
+<style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%;display:block}#log{position:fixed;left:0;right:0;bottom:0;max-height:40%;overflow:auto;background:#000c;color:#9f9;font:11px/1.3 monospace;white-space:pre-wrap;z-index:9}</style></head>
+<body><iframe id="f" src="/"></iframe><div id="log"></div>
+<script>
+const results = [], log = document.getElementById('log');
+const check = (name, ok, info = '') => { results.push({ name, ok: !!ok, info: String(info) }); log.textContent += (ok ? 'PASS ' : 'FAIL ') + name + ' ' + info + '\n'; };
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const frames = (n, fn) => new Promise(r => { const out = []; const step = () => { out.push(fn()); if (out.length >= n) r(out); else requestAnimationFrame(step); }; requestAnimationFrame(step); });
+async function run() {
+  const w = document.getElementById('f').contentWindow, d = w.document;
+  check('userAgent', /iPhone/.test(navigator.userAgent), navigator.userAgent);
+  const img = d.getElementById('hero-photo');
+  const anims = w.document.getAnimations().map(a => a.animationName || 'waapi');
+  check('hero: sürekli animasyon sayısı', true, anims.length + ' → ' + [...new Set(anims)].join(','));
+  const ys = await frames(90, () => Math.round(img.getBoundingClientRect().y * 100) / 100);
+  check('hero: görsel konumu (90 kare)', true, 'min ' + Math.min(...ys) + ' max ' + Math.max(...ys));
+  // ileri: her karede görselin çizilebilir olup olmadığı
+  d.getElementById('hero-next').click();
+  const states = await frames(60, () => img.complete && img.naturalWidth > 0 ? 1 : 0);
+  check('hero: ileri geçişinde boş kare yok', states.every(Boolean), states.join(''));
+  await wait(800);
+  check('hero: ikinci burger görseli', /mexico/.test(img.getAttribute('src')), img.getAttribute('src'));
+  d.getElementById('hero-prev').click(); await wait(800);
+  // menü
+  const q = (s) => d.querySelectorAll(s).length;
+  check('menü: sayılar', q('.menu-category') === 7 && q('.menu-tab') === 7 && q('.menu-row') === 48 && q('.menu-item-photo') === 41,
+    [q('.menu-category'), q('.menu-tab'), q('.menu-row'), q('.menu-item-photo')].join('/'));
+  d.getElementById('menu').scrollIntoView(); await wait(400);
+  [...d.querySelectorAll('.menu-tab')].find(t => t.textContent === 'Makarna').click(); await wait(1500);
+  const band = d.getElementById('menu-band').getBoundingClientRect(), g = d.getElementById('menu-kategori-4').getBoundingClientRect();
+  check('menü: Makarna çipi bölüme götürür', Math.round(band.top) === 0 && g.top >= band.bottom - 2 && g.top <= band.bottom + 30, `band ${band.top}-${band.bottom} grup ${g.top}`);
+  check('menü: etkin çip', d.querySelector('.menu-tab[aria-current]')?.textContent === 'Makarna', d.querySelector('.menu-tab[aria-current]')?.textContent);
+  for (let i = 0; i < 40; i++) { w.scrollBy(0, 350); await wait(50); }
+  await wait(1200);
+  const broken = [...d.querySelectorAll('.menu-item-photo,.menu-category img')].filter(i => !i.complete || !i.naturalWidth).length;
+  check('menü: tüm görseller yüklendi', broken === 0, broken + ' eksik');
+  check('menü: yatay taşma yok', d.documentElement.scrollWidth <= w.innerWidth, d.documentElement.scrollWidth + ' / ' + w.innerWidth);
+  const s = d.getElementById('menu-search'); s.value = 'kola'; s.dispatchEvent(new w.Event('input'));
+  const shown = [...d.querySelectorAll('.menu-row:not([hidden]) .menu-item-name')].map(n => n.textContent);
+  check('menü: "kola" araması', shown.join() === 'Coca-Cola,Coca-Cola Zero Sugar,Pepsi', shown.join());
+  s.value = 'SOGAN halkasi'; s.dispatchEvent(new w.Event('input'));
+  check('menü: aksansız arama', [...d.querySelectorAll('.menu-row:not([hidden]) .menu-item-name')].some(n => n.textContent === 'Soğan Halkası'));
+  s.value = 'voodo burger'; s.dispatchEvent(new w.Event('input'));
+  d.querySelector('.menu-row:not([hidden]) .menu-item').click(); await wait(900);
+  const p = d.getElementById('item-dialog-photo');
+  check('menü: ürün penceresi görselli', d.getElementById('item-dialog').open && !p.hidden && p.complete && p.naturalWidth > 0, p.getAttribute('src'));
+  results.push({ name: 'dialog-shot', ok: true, info: 'ready' });
+  await post(false);
+  await wait(4000); // iş akışı bu sırada ekran görüntüsü alır
+  d.getElementById('dialog-close').click();
+  s.value = ''; s.dispatchEvent(new w.Event('input'));
+  await post(true);
+}
+async function post(done) { await fetch('/sonuc', { method: 'POST', body: JSON.stringify({ done, results }) }); }
+let errors = [];
+const f = document.getElementById('f');
+f.addEventListener('load', () => {
+  f.contentWindow.addEventListener('error', e => errors.push(e.message));
+  setTimeout(() => run().catch(e => { check('harness hata', false, e.message); post(true); }).finally(() => { if (errors.length) { check('JS hatası yok', false, errors.join(' | ')); post(true); } }), 3000);
+});
+</script></body></html>

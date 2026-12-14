@@ -1,0 +1,112 @@
+name: iOS Safari testi
+
+on:
+  push:
+    branches: [ios-safari-test]
+  workflow_dispatch:
+
+jobs:
+  ios-safari:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: new
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: old
+
+      - name: Araçlar
+        run: |
+          command -v ffmpeg || brew install ffmpeg
+          python3 -m pip install --quiet --break-system-packages numpy || python3 -m pip install --quiet numpy
+
+      - name: iPhone simülatörünü aç
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          runtimes = sorted(k for k in devices if ".iOS-" in k)
+          phones = [d for d in devices[runtimes[-1]] if d["name"].startswith("iPhone")]
+          pick = [d for d in phones if "Pro" in d["name"] and "Max" not in d["name"]] or phones
+          print(pick[-1]["udid"]); print(pick[-1]["name"], runtimes[-1], file=sys.stderr)')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          mkdir -p out
+          xcrun simctl list devices | grep "$UDID" | tee out/cihaz.txt
+
+      - name: Eski ve yeni sürümü sun
+        run: |
+          nohup python3 new/.github/ios-test/server.py old 8001 out/eski-sonuc.json > /dev/null 2>&1 &
+          nohup python3 new/.github/ios-test/server.py new 8002 out/yeni-sonuc.json > /dev/null 2>&1 &
+          sleep 2
+          curl -sf http://127.0.0.1:8001/ > /dev/null && curl -sf http://127.0.0.1:8002/ > /dev/null
+
+      - name: Banner videosu (eski = main, yeni = bu dal)
+        run: |
+          for v in eski:8001 yeni:8002; do
+            name=${v%%:*}; port=${v##*:}
+            xcrun simctl openurl "$UDID" "http://127.0.0.1:$port/"
+            sleep 15
+            xcrun simctl io "$UDID" screenshot "out/$name-banner.png"
+            xcrun simctl io "$UDID" recordVideo --codec=h264 --force "out/$name-banner.mov" &
+            pid=$!
+            sleep 10
+            kill -INT $pid; wait $pid || true
+            python3 new/.github/ios-test/analyze.py "out/$name-banner.mov" "$name" | tee -a out/video-analiz.jsonl
+          done
+
+      - name: Yeni menü ekran görüntüleri
+        run: |
+          xcrun simctl openurl "$UDID" "http://127.0.0.1:8002/#menu"
+          sleep 8
+          xcrun simctl io "$UDID" screenshot out/yeni-menu.png
+          xcrun simctl openurl "$UDID" "http://127.0.0.1:8002/#menu-kategori-4"
+          sleep 6
+          xcrun simctl io "$UDID" screenshot out/yeni-menu-makarna.png
+
+      - name: Safari içinde etkileşim testi
+        run: |
+          xcrun simctl openurl "$UDID" "http://127.0.0.1:8002/__harness.html"
+          for i in $(seq 1 90); do
+            if [ -f out/yeni-sonuc.json ] && grep -q '"dialog-shot"' out/yeni-sonuc.json; then
+              xcrun simctl io "$UDID" screenshot out/yeni-urun-penceresi.png; break
+            fi
+            sleep 1
+          done
+          for i in $(seq 1 60); do
+            grep -q '"done": *true' out/yeni-sonuc.json 2>/dev/null && break
+            sleep 1
+          done
+          xcrun simctl io "$UDID" screenshot out/yeni-test-sonu.png
+          cat out/yeni-sonuc.json || echo '{"done":false,"results":[]}' > out/yeni-sonuc.json
+
+      - name: Özet
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          out = pathlib.Path("out")
+          print("## iOS Safari testi\n")
+          print("Cihaz: `" + (out / "cihaz.txt").read_text().strip() + "`\n" if (out / "cihaz.txt").exists() else "")
+          print("### Banner videosu\n\n| Sürüm | Kare | Ortalama fark | En büyük fark | Hareketli kare % | Tek karelik sıçrama |\n|---|---|---|---|---|---|")
+          for line in (out / "video-analiz.jsonl").read_text().splitlines() if (out / "video-analiz.jsonl").exists() else []:
+              r = json.loads(line)
+              print(f"| {r['label']} | {r['frames']} | {r['mean_diff']} | {r['max_diff']} | {r['moving_frames_pct']} | {r['flicker_spikes']} |")
+          print("\n### Etkileşim testi (yeni)\n")
+          p = out / "yeni-sonuc.json"
+          data = json.loads(p.read_text()) if p.exists() else {"results": []}
+          for r in data["results"]:
+              if r["name"] == "dialog-shot": continue
+              print(f"- {'✅' if r['ok'] else '❌'} {r['name']} — `{r['info'][:160]}`")
+          PY
+          cat "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-safari-kanit
+          path: out/

@@ -1,11 +1,56 @@
 (function () {
   "use strict";
 
+  // Ürün fotoğrafları işletmenin QR menüsünden alındı; kaynaklar assets/menu/KAYNAKLAR.md dosyasında.
+  const photos = {
+    "Voodo Burger": "assets/menu/voodo-burger.webp",
+    "Mexico Burger": "assets/menu/mexico-burger.webp",
+    "Classic Burger": "assets/menu/classic-burger.webp",
+    "Cheeseburger": "assets/menu/cheeseburger.webp",
+    "Mushroom Burger": "assets/menu/mushroom-burger.webp",
+    "BBQ Deluxe Burger": "assets/menu/bbq-deluxe-burger.webp",
+    "Trible Bomb Burger": "assets/menu/trible-bomb-burger.webp",
+    "Smurf Burger": "assets/menu/smurf-burger.webp",
+    "Devil Burger": "assets/menu/devil-burger.webp",
+    "Onion Burger": "assets/menu/onion-burger.webp",
+    "Bacon Burger": "assets/menu/bacon-burger.webp",
+    "Crispy Matchs Burger": "assets/menu/crispy-matchs-burger.webp",
+    "Chicken Burger": "assets/menu/chicken-burger.webp",
+    "Chicken Voodo Burger": "assets/menu/chicken-voodo-burger.webp",
+    "Chicken BBQ Deluxe Burger": "assets/menu/chicken-bbq-deluxe-burger.webp",
+    "Double Chicken Burger": "assets/menu/double-chicken-burger.webp",
+    "Chicken Mexico Burger": "assets/menu/chicken-mexico-burger.webp",
+    "Chicken Crispy Matchs": "assets/menu/chicken-crispy-matchs.webp",
+    "Grilled Burger": "assets/menu/grilled-burger.webp",
+    "Chicken Smurf Burger": "assets/menu/chicken-smurf-burger.webp",
+    "Köri Soslu Tavuklu Mantarlı Makarna": "assets/menu/korili-penne.webp",
+    "Pesto Soslu Penne": "assets/menu/pesto-soslu-penne.webp",
+    "Tavuklu Kremalı Mexico Makarna": "assets/menu/kremali-mexico-penne.webp",
+    "Ton Balıklı Penne": "assets/menu/ton-balikli-penne.webp",
+    "Kremalı Tavuklu Mantarlı Makarna": "assets/menu/kremali-penne.webp",
+    "Akdeniz Salata": "assets/menu/mevsim-salata.webp",
+    "Ton Balıklı Salata": "assets/menu/ton-balikli-salata.webp",
+    "Peynirli Salata": "assets/menu/peynirli-salata.webp",
+    "Tavuklu Salata": "assets/menu/tavuklu-salata.webp",
+    "Patates Kızartması": "assets/menu/patates.webp",
+    "Nugget": "assets/menu/nugget.webp",
+    "Crispy Stick": "assets/menu/crispy-stick.webp",
+    "Soğan Halkası": "assets/menu/sogan-halkasi.webp",
+    "Mozzarella Stick": "assets/menu/mozzarella-stick.webp",
+    "Ayran": "assets/menu/ayran.webp",
+    "Coca-Cola": "assets/menu/coca-cola.webp",
+    "Coca-Cola Zero Sugar": "assets/menu/coca-cola-zero.webp",
+    "Pepsi": "assets/menu/pepsi.webp",
+    "Fanta": "assets/menu/fanta.webp",
+    "Fuse Tea Karpuz": "assets/menu/fuse-tea-karpuz.webp",
+    "Fuse Tea Mango": "assets/menu/fuse-tea-mango.webp"
+  };
+
   function dish(name, price, description = "", amount = "", details = description) {
     const prices = Array.isArray(price)
       ? price.map(([size, value]) => ({ amount: size, value }))
       : [{ amount, value: price }];
-    return { name, description, details, prices };
+    return { name, description, details, prices, image: photos[name] || "" };
   }
 
   const voodoDetails = "Kibrit patates ve granül soğan. Mozzarella, cheddar peyniri ve cheddar sos, hardal, BBQ ve sweet chili sosla tamamlanıyor.";
@@ -16,6 +61,7 @@
   window.VoodoMenu = [
     {
       label: "Dana Burger",
+      tile: "assets/menu/kategori-dana.webp",
       instagram: "https://www.instagram.com/stories/highlights/18080722334589712/",
       photo: "assets/ig/kibrit.webp",
       alt: "Voodo Burger mutfağından kibrit patatesli burger",
@@ -37,6 +83,7 @@
     },
     {
       label: "Tavuk Burger",
+      tile: "assets/menu/kategori-tavuk.webp",
       instagram: "https://www.instagram.com/stories/highlights/17917411551267639/",
       photo: "assets/ig/tavuk.webp",
       alt: "Voodo Burger’in mutfağından çıtır tavuklu burger",
@@ -54,6 +101,7 @@
     },
     {
       label: "Steak Burger",
+      tile: "assets/ig/izgara.webp",
       photo: "assets/ig/izgara.webp",
       alt: "Voodo mutfağından ızgara çekimi",
       caption: "IZGARADAN",
@@ -67,6 +115,7 @@
     },
     {
       label: "Makarna",
+      tile: "assets/menu/kategori-makarna.webp",
       instagram: "https://www.instagram.com/stories/highlights/17989912682768034/",
       photo: "assets/ig/makarna.webp",
       alt: "Voodo mutfağından makarna servis fotoğrafı",
@@ -81,6 +130,7 @@
     },
     {
       label: "Salata",
+      tile: "assets/menu/kategori-salata.webp",
       instagram: "https://www.instagram.com/stories/highlights/17990805584921393/",
       photo: "assets/ig/salata.webp",
       alt: "Voodo’nun mutfağından salata servis fotoğrafı",
@@ -94,6 +144,7 @@
     },
     {
       label: "Atıştırmalık",
+      tile: "assets/menu/kategori-atistirmalik.webp",
       instagram: "https://www.instagram.com/stories/highlights/18066046394255864/",
       photo: "assets/ig/atistirmalik.webp",
       alt: "Voodo’nun mutfağından atıştırmalık servis fotoğrafı",
@@ -108,6 +159,7 @@
     },
     {
       label: "İçecek ve Sos",
+      tile: "assets/menu/kategori-icecek.webp",
       photo: "assets/ig/sos.webp",
       alt: "Voodo’nun mutfağından kırmızı fonlu yemek fotoğrafı",
       caption: "YANINDA",

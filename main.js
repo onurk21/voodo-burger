@@ -274,6 +274,25 @@
   const heroName = byId("hero-name");
   let burgerIndex = 0;
   let heroAnimation;
+  let heroRequest = 0;
+  const heroDecoded = new Map();
+
+  // iOS Safari, çözülmemiş görsele geçerken bir kare boş çizebiliyor; görsel hazır olunca değiştir.
+  function decodeHero(src) {
+    if (!heroDecoded.has(src)) {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = src;
+      heroDecoded.set(src, (image.decode ? image.decode() : Promise.resolve()).catch(() => {}));
+    }
+    return heroDecoded.get(src);
+  }
+
+  function preloadHeroes() {
+    burgers.forEach((burger) => decodeHero(burger.photo));
+  }
+  if (document.readyState === "complete") setTimeout(preloadHeroes, 600);
+  else window.addEventListener("load", () => setTimeout(preloadHeroes, 600), { once: true });
 
   function showBurger(index) {
     burgerIndex = (index + burgers.length) % burgers.length;
@@ -283,17 +302,21 @@
     heroName.textContent = burger.title;
     byId("hero-description").textContent = burger.description;
     byId("hero-note").textContent = burger.note;
-    heroImage.src = burger.photo;
-    heroImage.alt = burger.alt;
     byId("hero-current").textContent = String(burgerIndex + 1).padStart(2, "0");
     byId("hero-progress").style.transform = "scaleX(" + (burgerIndex + 1) / burgers.length + ")";
     byId("hero-status").textContent = burger.name + ", " + (burgerIndex + 1) + " / " + burgers.length;
-    if (reduceMotion.matches || !heroImage.animate) return;
-    heroAnimation?.cancel();
-    heroAnimation = heroImage.animate(
-      [{ opacity: .43, scale: .93 }, { opacity: 1, scale: 1 }],
-      { duration: 480, easing: "cubic-bezier(.2,.8,.24,1)" }
-    );
+    const request = ++heroRequest;
+    decodeHero(burger.photo).then(() => {
+      if (request !== heroRequest) return;
+      heroImage.src = burger.photo;
+      heroImage.alt = burger.alt;
+      if (reduceMotion.matches || !heroImage.animate) return;
+      heroAnimation?.cancel();
+      heroAnimation = heroImage.animate(
+        [{ opacity: .43, transform: "scale(.93)" }, { opacity: 1, transform: "scale(1)" }],
+        { duration: 480, easing: "cubic-bezier(.2,.8,.24,1)" }
+      );
+    });
   }
 
   byId("hero-prev").addEventListener("click", () => showBurger(burgerIndex - 1));
@@ -356,11 +379,14 @@
   });
 
   const tabList = byId("menu-tabs");
-  const menuPanel = byId("menu-panel");
+  const menuBand = byId("menu-band");
   const menuItems = byId("menu-items");
-  const feature = byId("menu-feature");
-  const caption = byId("menu-feature-caption");
-  const menuInstagram = byId("menu-instagram");
+  const menuCategories = byId("menu-categories");
+  const menuSearch = byId("menu-search");
+  const menuSearchClear = byId("menu-search-clear");
+  const menuSearchStatus = byId("menu-search-status");
+  const menuEmpty = byId("menu-empty");
+  const itemPhoto = byId("item-dialog-photo");
   const itemDialog = byId("item-dialog");
   const itemFavorite = byId("item-dialog-favorite");
   const tabs = [];
@@ -627,9 +653,29 @@
     });
   }
 
+  function dishImage(dish, className, eager = false) {
+    const image = document.createElement("img");
+    image.className = className;
+    image.alt = "";
+    image.width = 480;
+    image.height = 360;
+    image.decoding = "async";
+    if (!eager) image.loading = "lazy";
+    image.src = dish.image;
+    return image;
+  }
+
   function openItem(category, dish) {
     itemFavorite.dataset.favorite = entryByDish.get(dish).key;
     syncFavorite(itemFavorite);
+    itemPhoto.hidden = !dish.image;
+    if (dish.image) {
+      itemPhoto.src = dish.image;
+      itemPhoto.alt = dish.name;
+    } else {
+      itemPhoto.removeAttribute("src");
+      itemPhoto.alt = "";
+    }
     byId("item-dialog-title").textContent = dish.name;
     byId("item-dialog-category").textContent = category.label;
     byId("item-dialog-description").textContent = dish.details;
@@ -645,80 +691,204 @@
     itemDialog.showModal();
   }
 
-  function showCategory(index, focusTab = false) {
-    const category = menu[index];
-    if (!category) return;
+  // Menü tek akışta listelenir: kategori kutucukları ve yapışkan çubuk ilgili bölüme götürür.
+  const searchable = (text) => text.toLocaleLowerCase("tr").replace(/ı/g, "i")
+    .normalize("NFD").replace(/[̀-ͯ]/g, "");
+  // Müşterinin yazabileceği yaygın karşılıklar.
+  const searchAliases = [
+    [/cola|pepsi/, "kola"], [/fanta/, "gazoz portakal"], [/fuse tea/, "soguk cay ice tea"],
+    [/burger/, "hamburger"], [/patates/, "cips"], [/makarna|penne/, "makarna penne"]
+  ];
+  const withAliases = (text) => searchAliases.reduce((all, [pattern, extra]) => pattern.test(text) ? all + " " + extra : all, text);
+  const groups = [];
+  const rows = [];
 
-    tabs.forEach((tab, i) => {
-      tab.setAttribute("aria-selected", String(i === index));
-      tab.tabIndex = i === index ? 0 : -1;
-    });
-    menuPanel.setAttribute("aria-labelledby", tabs[index].id);
-    feature.src = category.photo;
-    feature.alt = category.alt;
-    caption.textContent = category.caption;
-    menuInstagram.hidden = !category.instagram;
-    if (category.instagram) {
-      menuInstagram.href = category.instagram;
-      menuInstagram.setAttribute("aria-label", category.label + " fotoğraflarını Instagram’da gör");
-    } else {
-      menuInstagram.removeAttribute("href");
+  function menuRow(category, dish, categoryIndex, itemIndex) {
+    const row = document.createElement("div");
+    const button = document.createElement("button");
+    const media = document.createElement("span");
+    const body = document.createElement("span");
+    const name = document.createElement("span");
+    const prices = document.createElement("span");
+    row.className = "menu-row";
+    row.dataset.category = categoryIndex;
+    row.dataset.item = itemIndex;
+    button.type = "button";
+    button.className = "menu-item";
+    button.setAttribute("aria-haspopup", "dialog");
+    media.className = "menu-item-media";
+    if (dish.image) media.append(dishImage(dish, "menu-item-photo"));
+    else {
+      media.classList.add("menu-item-media-empty");
+      media.append(document.createTextNode(dish.name.replace(/^(Steak|Chicken)\s+/, "").charAt(0)));
     }
-
-    const entries = category.items.map((dish) => {
-      const row = document.createElement("div");
-      const button = document.createElement("button");
-      const name = document.createElement("span");
+    media.setAttribute("aria-hidden", "true");
+    body.className = "menu-item-body";
+    name.className = "menu-item-name";
+    name.textContent = dish.name;
+    body.append(name);
+    if (dish.description) {
       const description = document.createElement("span");
-      const prices = document.createElement("span");
-      button.type = "button";
-      row.className = "menu-row";
-      button.className = "menu-item";
-      button.setAttribute("aria-haspopup", "dialog");
-      name.className = "menu-item-name";
-      name.textContent = dish.name;
       description.className = "menu-item-description";
       description.textContent = dish.description;
-      prices.className = "menu-item-prices";
-      prices.append(...priceEntries(dish.prices));
-      button.append(name);
-      if (dish.description) button.append(description);
-      button.append(prices);
-      button.addEventListener("click", () => openItem(category, dish));
-      row.append(button, favoriteButton(entryByDish.get(dish), "favorite-toggle"));
-      return row;
-    });
-    menuItems.replaceChildren(...entries);
-    if (focusTab) tabs[index].focus();
+      body.append(description);
+    }
+    prices.className = "menu-item-prices";
+    prices.append(...priceEntries(dish.prices));
+    body.append(prices);
+    button.append(media, body);
+    button.addEventListener("click", () => openItem(category, dish));
+    row.append(button, favoriteButton(entryByDish.get(dish), "favorite-toggle"));
+    rows.push({ row, text: withAliases(searchable([dish.name, dish.description, dish.details, category.label].join(" "))) });
+    return row;
   }
 
   menu.forEach((category, index) => {
+    const group = document.createElement("section");
+    const head = document.createElement("header");
+    const title = document.createElement("h3");
+    const count = document.createElement("span");
+    const list = document.createElement("div");
+    group.className = "menu-group";
+    group.id = "menu-kategori-" + (index + 1);
+    title.id = group.id + "-baslik";
+    title.textContent = category.label;
+    group.setAttribute("aria-labelledby", title.id);
+    count.className = "menu-group-count";
+    count.textContent = category.items.length + " ürün";
+    head.className = "menu-group-head";
+    head.append(title, count);
+    if (category.instagram) {
+      const link = document.createElement("a");
+      link.className = "text-link menu-group-instagram";
+      link.href = category.instagram;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.setAttribute("aria-label", category.label + " fotoğraflarını Instagram’da gör");
+      link.append(graphic("i-instagram"), document.createTextNode("Instagram"));
+      head.append(link);
+    }
+    list.className = "menu-group-list";
+    list.append(...category.items.map((dish, itemIndex) => menuRow(category, dish, index, itemIndex)));
+    group.append(head, list);
+    groups.push(group);
+
     const tab = document.createElement("button");
-    tab.id = "menu-tab-" + index;
     tab.type = "button";
     tab.className = "menu-tab";
-    tab.setAttribute("role", "tab");
-    tab.setAttribute("aria-controls", "menu-panel");
     tab.textContent = category.label;
-    tab.addEventListener("click", () => showCategory(index));
+    tab.setAttribute("aria-controls", group.id);
+    tab.addEventListener("click", () => goToCategory(index));
     tabs.push(tab);
-    tabList.append(tab);
-  });
-  showCategory(0);
 
-  tabList.addEventListener("keydown", (event) => {
-    const index = tabs.indexOf(event.target);
-    if (index < 0) return;
-    let next;
-    switch (event.key) {
-      case "ArrowLeft": next = (index + tabs.length - 1) % tabs.length; break;
-      case "ArrowRight": next = (index + 1) % tabs.length; break;
-      case "Home": next = 0; break;
-      case "End": next = tabs.length - 1; break;
-      default: return;
+    const tile = document.createElement("button");
+    const tileImage = document.createElement("img");
+    const tileLabel = document.createElement("span");
+    tile.type = "button";
+    tile.className = "menu-category";
+    tile.setAttribute("aria-controls", group.id);
+    tileImage.src = category.tile || category.photo;
+    tileImage.alt = "";
+    tileImage.width = 480;
+    tileImage.height = 360;
+    tileImage.loading = "lazy";
+    tileImage.decoding = "async";
+    tileLabel.textContent = category.label;
+    tile.append(tileImage, tileLabel);
+    tile.addEventListener("click", () => goToCategory(index));
+    menuCategories.append(tile);
+  });
+  tabList.append(...tabs);
+  menuItems.append(...groups);
+
+  let activeCategory = -1;
+  let spyLock = 0;
+  let spyFrame = 0;
+
+  function bandOffset() {
+    return menuBand.getBoundingClientRect().height + 10;
+  }
+
+  function markCategory(index) {
+    if (index === activeCategory) return;
+    activeCategory = index;
+    tabs.forEach((tab, i) => {
+      if (i === index) tab.setAttribute("aria-current", "true");
+      else tab.removeAttribute("aria-current");
+    });
+    const tab = tabs[index];
+    if (!tab) return;
+    // Yalnız çubuğu yatay kaydır; scrollIntoView iOS'ta sayfayı da oynatır.
+    const left = tab.offsetLeft - (tabList.clientWidth - tab.offsetWidth) / 2;
+    tabList.scrollTo({ left: Math.max(0, left), behavior: reduceMotion.matches ? "auto" : "smooth" });
+  }
+
+  function goToCategory(index, { focus = false } = {}) {
+    const group = groups[index];
+    if (!group) return;
+    if (menuSearch.value) clearSearch();
+    markCategory(index);
+    spyLock = Date.now() + 900;
+    const top = window.scrollY + group.getBoundingClientRect().top - bandOffset();
+    window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion.matches ? "auto" : "smooth" });
+    if (focus) group.querySelector(".menu-item")?.focus({ preventScroll: true });
+  }
+
+  function spyCategory() {
+    spyFrame = 0;
+    if (Date.now() < spyLock) return;
+    const line = bandOffset() + Math.min(160, window.innerHeight * .22);
+    let current = 0;
+    groups.forEach((group, i) => {
+      if (!group.hidden && group.getBoundingClientRect().top <= line) current = i;
+    });
+    // Sayfa sonunda son kısa kategoriler çizgiye ulaşamaz; görünür son kategoriyi seç.
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+      groups.forEach((group, i) => {
+        if (!group.hidden && group.getBoundingClientRect().top < window.innerHeight * .6) current = i;
+      });
     }
-    event.preventDefault();
-    showCategory(next, true);
+    markCategory(current);
+  }
+
+  window.addEventListener("scroll", () => {
+    if (!spyFrame) spyFrame = requestAnimationFrame(spyCategory);
+  }, { passive: true });
+  spyCategory();
+
+  function applySearch() {
+    const query = searchable(menuSearch.value.trim());
+    let shown = 0;
+    for (const { row, text } of rows) {
+      const visible = !query || query.split(/\s+/).every((word) => text.includes(word));
+      row.hidden = !visible;
+      if (visible) shown += 1;
+    }
+    groups.forEach((group) => {
+      group.hidden = !group.querySelector(".menu-row:not([hidden])");
+    });
+    menuSearchClear.hidden = !menuSearch.value;
+    menuEmpty.hidden = shown > 0;
+    menuItems.toggleAttribute("data-searching", Boolean(query));
+    menuSearchStatus.textContent = query ? shown + " ürün bulundu" : "";
+  }
+
+  function clearSearch() {
+    menuSearch.value = "";
+    applySearch();
+  }
+
+  menuSearch.addEventListener("input", applySearch);
+  menuSearch.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menuSearch.value) {
+      event.preventDefault();
+      clearSearch();
+    }
+    if (event.key === "Enter") menuSearch.blur();
+  });
+  menuSearchClear.addEventListener("click", () => {
+    clearSearch();
+    menuSearch.focus();
   });
 
   const boxHost = byId("voodo-box");
@@ -790,11 +960,15 @@
   byId("surprise-menu").addEventListener("click", () => {
     const burger = suggestedBurger;
     if (!burger) return;
-    showCategory(burger.category);
-    location.hash = "menu";
-    const item = menuItems.querySelectorAll(".menu-item")[burger.item];
+    if (menuSearch.value) clearSearch();
+    history.replaceState(null, "", "#menu");
+    updateNavigation();
+    const row = menuItems.querySelector(`.menu-row[data-category="${burger.category}"][data-item="${burger.item}"]`);
+    const item = row?.querySelector(".menu-item");
+    markCategory(burger.category);
+    spyLock = Date.now() + 400;
+    if (row) window.scrollTo({ top: Math.max(0, window.scrollY + row.getBoundingClientRect().top - bandOffset()), behavior: "auto" });
     item?.focus({ preventScroll: true });
-    byId("menu").scrollIntoView();
     item?.click();
   });
   byId("item-dialog-box").addEventListener("click", () => {
