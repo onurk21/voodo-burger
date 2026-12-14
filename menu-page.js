@@ -346,6 +346,7 @@
     }));
     options.querySelector("legend").textContent = dish.prices.length > 1 ? "Porsiyon seç" : "Porsiyon";
     byId("mp-item-box").hidden = entry.categoryIndex > 2;
+    if (entry.categoryIndex <= 2) warmBox();
     itemFav.dataset.favorite = entry.key;
     syncFavorite(itemFav);
     updateSum();
@@ -550,6 +551,21 @@
       if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
     });
   });
+
+  // 3 boyutlu görünüm beklemesin: kutuyu boşta önceden yükle ve hazırla (veri tasarrufu ve 2G hariç).
+  function warmBox() {
+    loadBox().then(() => {
+      if (box) return;
+      box = window.VoodoBox.mount(boxHost, { logo: "assets/ig/logo.jpg", onActivate() {} });
+      if (box) boxScene.setAttribute("data-mounted", "");
+    }).catch(() => {});
+  }
+  const slowNetwork = Boolean(navigator.connection?.saveData) || /(^|-)2g$/.test(navigator.connection?.effectiveType || "");
+  if (!slowNetwork) {
+    const warm = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(warmBox, { timeout: 4000 }) : warmBox()), 1500);
+    if (document.readyState === "complete") warm();
+    else window.addEventListener("load", warm, { once: true });
+  }
 
   renderList();
   applyFilters();

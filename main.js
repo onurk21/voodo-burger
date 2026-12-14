@@ -687,6 +687,7 @@
     byId("item-dialog-phone").hidden = !category.showSource;
     byId("item-dialog-order").hidden = Boolean(category.showSource);
     itemBoxOption = optionByDish.get(dish);
+    if (itemBoxOption) requestSurpriseBox();
     byId("item-dialog-box").hidden = !itemBoxOption;
     byId("item-dialog-sides").hidden = !itemBoxOption;
     itemBuilder.hidden = !itemBoxOption;
@@ -1096,6 +1097,15 @@
       requestSurpriseBox();
     }, { rootMargin: "220px" });
     observer.observe(boxHost);
+  }
+
+  // 3 boyutlu görünüm beklemesin: sayfa boşa çıkınca kutuyu arka planda hazırla (veri tasarrufu ve 2G hariç).
+  const slowNetwork = Boolean(navigator.connection?.saveData) || /(^|-)2g$/.test(navigator.connection?.effectiveType || "");
+  const whenIdle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 200));
+  if (!slowNetwork) {
+    const warm = () => setTimeout(() => whenIdle(requestSurpriseBox), 1200);
+    if (document.readyState === "complete") warm();
+    else window.addEventListener("load", warm, { once: true });
   }
 
   const galleryDialog = byId("gallery-dialog");
