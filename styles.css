@@ -400,6 +400,9 @@ dialog::backdrop { background: #261507b8; backdrop-filter: blur(3px); }
   .hero-copy { margin-inline: 1%; }
   .hero-hours { font-size: 11px; }
   .menu-items { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
   .footer-inner p { display: none; }
   .footer-inner .instagram-link { margin-left: auto; }
 }
