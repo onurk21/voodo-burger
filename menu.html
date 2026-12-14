@@ -13,9 +13,10 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css?v=cefddc19df86">
   <link rel="stylesheet" href="atmosphere.css?v=9cb1d099c5bb">
-  <link rel="stylesheet" href="menu-page.css?v=46ab23394ba4">
+  <link rel="stylesheet" href="menu-page.css?v=327bafac7734">
+  <script type="text/plain" data-box-src="assets/box/box.js?v=cd1726b56234"></script>
   <script src="menu.js?v=0e8f6dd2a216" defer></script>
-  <script src="menu-page.js?v=f4329e9b6a49" defer></script>
+  <script src="menu-page.js?v=efd3ce2052c7" defer></script>
   <script src="atmosphere.js?v=a8d6c4516642" defer></script>
 </head>
 <body class="mp">
@@ -126,6 +127,7 @@
         </div>
         <button type="button" class="pill pill-red mp-add" id="mp-item-add">Listeme ekle · <span id="mp-item-sum"></span></button>
       </div>
+      <button type="button" class="pill mp-item-box" id="mp-item-box" hidden><svg class="icon"><use href="#i-bag"></use></svg>Kutuda gör · 3B</button>
       <button type="button" class="text-link mp-item-fav" id="mp-item-fav" aria-pressed="false"><svg class="icon"><use href="#i-heart"></use></svg><span>Favorilerime ekle</span></button>
       <p class="mp-note" id="mp-item-note" hidden>Steak menüsü yalnız restoranda ve telefonla sorulabilir.</p>
     </div>
@@ -144,6 +146,20 @@
         <button type="button" class="text-link" id="mp-cart-clear">Listeyi temizle</button>
       </div>
       <p class="sr-only" id="mp-cart-status" role="status"></p>
+    </div>
+  </dialog>
+
+  <dialog class="box-view-dialog mp-box" id="mp-box" aria-labelledby="mp-box-title">
+    <header class="box-view-header"><h2 id="mp-box-title">Kutuda gör</h2><button type="button" class="box-view-button" data-close aria-label="Kutuyu kapat">✕</button></header>
+    <div class="box-view-stage">
+      <div class="surprise-visual" id="mp-box-scene">
+        <div id="mp-box-host" class="mp-box-host"></div>
+        <img class="box-fallback" src="assets/voodo-mark.svg" width="142" height="142" alt="">
+      </div>
+    </div>
+    <div class="box-view-controls">
+      <div class="box-view-action-row"><button type="button" class="box-view-button" id="mp-box-layers" aria-expanded="false" hidden>Katmanları ayır</button></div>
+      <div class="box-view-status" id="mp-box-status" aria-live="polite"></div>
     </div>
   </dialog>
 
