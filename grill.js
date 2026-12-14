@@ -270,6 +270,7 @@
 
   function close(session, complete) {
     if (active !== session) return;
+    window.VoodoSound?.stop();
     active = undefined;
     clearTimeout(session.timer);
     cancelAnimationFrame(session.frame);
@@ -316,6 +317,7 @@
     session.scene = scene;
     session.dialog.classList.add('vx-grill-running');
     session.dialog.append(scene);
+    window.VoodoSound?.grillStart();
     skip.focus({ preventScroll: true });
     try { session.fire = shader(fireLayer); } catch { session.fire = null; }
     const context = details.getContext('2d');

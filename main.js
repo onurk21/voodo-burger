@@ -2,6 +2,118 @@
   "use strict";
 
   const byId = (id) => document.getElementById(id);
+  // The audio context is unlocked by a real user gesture and never plays on load.
+  const sound = (() => {
+    let enabled = true, context, buffer, generation = 0;
+    try { enabled = localStorage.getItem('voodo-sound') !== 'off'; } catch (_) {}
+    const playing = new Set();
+    function stop() {
+      generation++;
+      for (const source of playing) { try { source.stop(); } catch (_) {} }
+      playing.clear();
+    }
+    function prime() {
+      if (!enabled || document.hidden) return;
+      try {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) return;
+        context ||= new Audio();
+        if (context.state === 'suspended' || context.state === 'interrupted') {
+          const pending = context.resume();
+          if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+        }
+      } catch (_) {}
+    }
+    function noise() {
+      if (buffer) return buffer;
+      buffer = context.createBuffer(1, Math.ceil(context.sampleRate * 2.05), context.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      return buffer;
+    }
+    function segment(at, length, volume, frequency, filterType = 'bandpass') {
+      const source = context.createBufferSource();
+      const filter = context.createBiquadFilter();
+      const gain = context.createGain();
+      source.buffer = noise();
+      filter.type = filterType; filter.frequency.value = frequency;
+      gain.gain.setValueAtTime(.0001, at);
+      const attack = Math.min(.035, length / 3);
+      gain.gain.exponentialRampToValueAtTime(volume, at + attack);
+      gain.gain.setValueAtTime(volume, at + Math.max(attack, length * .72));
+      gain.gain.exponentialRampToValueAtTime(.0001, at + length);
+      source.connect(filter); filter.connect(gain); gain.connect(context.destination);
+      playing.add(source);
+      source.onended = () => { playing.delete(source); source.disconnect(); filter.disconnect(); gain.disconnect(); };
+      source.start(at, 0, length); source.stop(at + length + .01);
+    }
+    function play(kind) {
+      if (!enabled || document.hidden) return;
+      prime();
+      if (!context) return;
+      const version = generation;
+      const run = () => {
+        if (version !== generation || !enabled || document.hidden || context.state !== 'running') return;
+        try {
+          const now = context.currentTime + .01;
+          if (kind === 'box') {
+            segment(now, .22, .024, 520);
+            segment(now + .06, .13, .012, 1900, 'highpass');
+          } else {
+            segment(now, 1.92, .016, 1700, 'highpass');
+            [.12, .34, .61, .87, 1.13, 1.39, 1.65, 1.78].forEach((time, index) => {
+              segment(now + time, .045 + (index % 3) * .012, .014, 480 + (index % 3) * 210);
+            });
+          }
+        } catch (_) { stop(); }
+      };
+      if (context.state === 'running') run();
+      else if (context.state === 'suspended' || context.state === 'interrupted') {
+        try {
+          const pending = context.resume();
+          if (pending && typeof pending.then === 'function') pending.then(run).catch(() => {});
+        } catch (_) {}
+      }
+    }
+    const actions = document.querySelector('.surprise-main-actions');
+    const soundHeading = byId('surprise-title');
+    let toggle;
+    function update() {
+      if (!toggle) return;
+      toggle.setAttribute('aria-pressed', String(enabled));
+      toggle.setAttribute('aria-label', enabled ? 'Ses efektleri açık, kapat' : 'Ses efektleri kapalı, aç');
+      toggle.title = enabled ? 'Ses efektleri açık · Kapat' : 'Ses efektleri kapalı · Aç';
+      toggle.innerHTML = enabled
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12-1a5 5 0 0 1 0 8m2-11a9 9 0 0 1 0 14"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0 5 6m0-6-5 6"/></svg>';
+    }
+    if (actions) {
+      toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'voodo-sound-toggle';
+      actions.append(toggle); update();
+      if (soundHeading && window.matchMedia) {
+        const mobile = window.matchMedia('(max-width: 740px)');
+        const placeToggle = () => { if (mobile.matches) soundHeading.after(toggle); else actions.append(toggle); };
+        placeToggle();
+        mobile.addEventListener?.('change', placeToggle);
+      }
+      toggle.addEventListener('click', () => {
+        enabled = !enabled;
+        try { localStorage.setItem('voodo-sound', enabled ? 'on' : 'off'); } catch (_) {}
+        if (enabled) prime(); else stop();
+        update();
+      });
+    }
+    function primeGesture(event) {
+      if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;
+      if (event.target instanceof Element && event.target.closest('#surpriz, .vx-battle-dialog')) prime();
+    }
+    document.addEventListener('pointerdown', primeGesture, true);
+    document.addEventListener('click', primeGesture, true);
+    document.addEventListener('keydown', primeGesture, true);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    return Object.freeze({ boxOpen: () => play('box'), grillStart: () => play('grill'), stop });
+  })();
+  window.VoodoSound = sound;
   const graphic = (id) => {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
@@ -628,6 +740,7 @@
   }
 
   function revealBurger(option, effect) {
+    if (surpriseResult.hidden) sound.boxOpen();
     suggestedBurger = option;
     revealEffect = effect;
     byId("surprise-choice").textContent = option.dish.name;

@@ -82,3 +82,26 @@ dialog.vx-grill-running > :not(.vx-grill-scene) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .vx-grill-scene, .vx-grill-frame { animation: none; }
 }
+
+.voodo-sound-toggle {
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 10px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  color: var(--ink);
+  background: transparent;
+  font: 700 13px/1.2 var(--body-font, sans-serif);
+  white-space: nowrap;
+}
+.voodo-sound-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.voodo-sound-toggle:hover { background: var(--ink); color: var(--paper); }
+.voodo-sound-toggle:focus-visible { outline: 3px solid var(--red-deep); outline-offset: 3px; }
+@media (max-width: 740px) {
+  .surprise-inner { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; }
+  .voodo-sound-toggle { order: 0; align-self: center; justify-self: end; }
+}
