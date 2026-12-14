@@ -79,7 +79,6 @@
     const invitation = element('button', 'vx-battle-entry');
     invitation.type = 'button';
     invitation.setAttribute('aria-haspopup', 'dialog');
-    invitation.setAttribute('aria-label', 'Burger Kapışması');
     invitation.innerHTML = `<span class="vx-entry-seal" aria-hidden="true">${bolt}</span>
       <span><strong>Burger Kapışması</strong><small>İki burger, bir seçim.</small></span><span class="vx-entry-arrow">${arrow}</span>`;
     const feedback = element('p', 'vx-battle-feedback');

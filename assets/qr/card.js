@@ -36,7 +36,12 @@
     if (/(?:^|\/)(?:qr|index)\.html$/i.test(address.pathname)) {
       address.pathname = address.pathname.replace(/(?:qr|index)\.html$/i, "");
     }
-    address.hash = "menu";
+    if (!address.pathname.endsWith("/")) {
+      address.pathname = /\.[a-z0-9]+$/i.test(address.pathname) ? address.pathname.replace(/[^/]*$/, "") : address.pathname + "/";
+    }
+    address.pathname += "menu.html";
+    address.search = "";
+    address.hash = "";
     if (address.href.length > 340) return null;
     return address;
   }

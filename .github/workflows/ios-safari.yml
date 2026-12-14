@@ -7,7 +7,7 @@ on:
 
 jobs:
   ios-safari:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -70,6 +70,9 @@ jobs:
           xcrun simctl openurl "$UDID" "http://127.0.0.1:8002/#menu-kategori-4"
           sleep 6
           xcrun simctl io "$UDID" screenshot out/yeni-menu-makarna.png
+          xcrun simctl openurl "$UDID" "http://127.0.0.1:8002/menu.html"
+          sleep 8
+          xcrun simctl io "$UDID" screenshot out/yeni-menu-sayfasi.png
 
       - name: Safari içinde etkileşim testi
         run: |
