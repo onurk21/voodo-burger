@@ -676,6 +676,8 @@
       itemPhoto.removeAttribute("src");
       itemPhoto.alt = "";
     }
+    byId("item-dialog-credit").textContent = dish.credit || "";
+    byId("item-dialog-credit").hidden = !dish.credit;
     byId("item-dialog-title").textContent = dish.name;
     byId("item-dialog-category").textContent = category.label;
     byId("item-dialog-description").textContent = dish.details;
@@ -972,9 +974,12 @@
     item?.click();
   });
   byId("item-dialog-box").addEventListener("click", () => {
-    if (!itemBoxOption) return;
+    const option = itemBoxOption;
+    if (!option) return;
     itemDialog.close();
-    showSelection(itemBoxOption.kind);
+    // Kutu bulunduğun yerde, tam ekran incelemede açılır; sayfa kaymaz.
+    revealBurger(option);
+    if (!window.VoodoBoxView?.open()) showSelection(option.kind);
   });
 
   function showSelection(kind, { celebrate = false } = {}) {

@@ -35,7 +35,7 @@
 :root[data-theme="night"] .contact{background:#46201c;color:#fff0d7;border-color:#79685b}
 :root[data-theme="night"] .contact h2 em,:root[data-theme="night"] .contact-spark{color:#ffc475}
 :root[data-theme="night"] .contact-photo{background:#fff3dd}
-:root[data-theme="night"] .menu-category img,:root[data-theme="night"] .menu-item-media,:root[data-theme="night"] .item-dialog-photo{background:#342219;border-color:#79685b;color:#ffc475}
+:root[data-theme="night"] .menu-category img{background:#342219;border-color:#79685b}:root[data-theme="night"] .menu-item-media{border-color:#79685b}
 @media (hover:hover){:root[data-theme="night"] .menu-tab:hover{background:#463328}}
 :root[data-theme="night"] .menu-tab[aria-current="true"]{background:var(--ink);color:var(--paper)}
 :root[data-theme="night"] .round-button{color:inherit}

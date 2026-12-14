@@ -51,11 +51,14 @@
     proxyLayers.setAttribute('aria-expanded', layersSource.getAttribute('aria-expanded') || 'false');
   }
   new MutationObserver(syncControls).observe(document.getElementById('surpriz'), {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','aria-expanded']});
-  trigger.addEventListener('click', () => {
-    if (dialog.open) return;
+  function openView() {
+    if (dialog.open) return true;
     trigger.hidden = true; scene.replaceWith(placeholder); stage.append(scene); syncControls();
-    try { dialog.showModal(); fitScene(); close.focus(); } catch (_) { placeholder.replaceWith(scene); trigger.hidden = false; }
-  });
+    try { dialog.showModal(); fitScene(); close.focus(); return true; } catch (_) { placeholder.replaceWith(scene); trigger.hidden = false; return false; }
+  }
+  trigger.addEventListener('click', openView);
+  // Menüdeki "Kutuda gör" sayfayı kaydırmadan kutuyu bu pencerede açar.
+  window.VoodoBoxView = { open: openView };
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     placeholder.replaceWith(scene); trigger.hidden = false; scene.style.removeProperty('--zoom'); scene.style.removeProperty('--pan-x'); scene.style.removeProperty('--pan-y'); drag = null;

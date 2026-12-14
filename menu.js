@@ -43,7 +43,21 @@
     "Pepsi": "assets/menu/pepsi.webp",
     "Fanta": "assets/menu/fanta.webp",
     "Fuse Tea Karpuz": "assets/menu/fuse-tea-karpuz.webp",
-    "Fuse Tea Mango": "assets/menu/fuse-tea-mango.webp"
+    "Fuse Tea Mango": "assets/menu/fuse-tea-mango.webp",
+    "Steak Voodo Burger": "assets/menu/steak-voodo-burger.webp",
+    "Steak Burger": "assets/menu/steak-burger.webp",
+    "Steak Mexico Burger": "assets/menu/steak-mexico-burger.webp",
+    "Steak Smurfs Burger": "assets/menu/steak-smurfs-burger.webp",
+    "Şalgam": "assets/menu/salgam.webp",
+    "Ketçap": "assets/menu/ketcap.webp",
+    "Mayonez": "assets/menu/mayonez.webp"
+  };
+
+  // Açık lisanslı temsili görsellerin atfı (ürün penceresinde gösterilir).
+  const credits = {
+    "Şalgam": "Fotoğraf: E4024, Wikimedia Commons, CC BY-SA 4.0",
+    "Ketçap": "Fotoğraf: 10 Corso Como, Flickr, CC BY 2.0",
+    "Mayonez": "Fotoğraf: Stacy Spensley, Flickr, CC BY 2.0"
   };
 
   // İşletmenin QR menüsünde en çok görüntülenen beş ürün (14.12.2026 itibarıyla).
@@ -55,7 +69,7 @@
     const prices = Array.isArray(price)
       ? price.map(([size, value]) => ({ amount: size, value }))
       : [{ amount, value: price }];
-    return { name, description, details, prices, image: photos[name] || "", popular: popular.has(name), spicy: spicy.has(name) };
+    return { name, description, details, prices, image: photos[name] || "", credit: credits[name] || "", popular: popular.has(name), spicy: spicy.has(name) };
   }
 
   const voodoDetails = "Kibrit patates ve granül soğan. Mozzarella, cheddar peyniri ve cheddar sos, hardal, BBQ ve sweet chili sosla tamamlanıyor.";
