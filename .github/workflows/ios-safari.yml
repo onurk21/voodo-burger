@@ -15,7 +15,7 @@ jobs:
           path: new
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: 197b6b0ebdddfb43cd2f6a3a140025150e658de5
           path: old
 
       - name: Araçlar
@@ -48,7 +48,7 @@ jobs:
           done
           cat out/sunucu-*.log; exit 1
 
-      - name: Banner videosu (eski = main, yeni = bu dal)
+      - name: Banner videosu (eski = 197b6b0, yeni = bu dal)
         run: |
           for v in eski:8001 yeni:8002; do
             name=${v%%:*}; port=${v##*:}
