@@ -12,24 +12,20 @@
 :root[data-theme="night"] .hero-description{color:#dfcbb7}
 :root[data-theme="night"] .paint-swipe{opacity:.16}
 :root[data-theme="night"] .hero-art::before{content:"";position:absolute;inset:8% -4% 3%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse,#dc552588 0%,#a5362548 43%,transparent 72%);pointer-events:none}
-.ember-scene{display:none;position:absolute;z-index:0;left:0;top:0;width:100%;height:60%;pointer-events:none}
-:root[data-theme="night"] .ember-scene{display:block}
-/* Her parça ayrı katman: içerik sabit, yalnız transform ve opacity oynar; iOS Safari kareleri yeniden çizmez. */
-.steam,.spark{position:absolute;display:block;transform-origin:center;backface-visibility:hidden}
-.steam{opacity:.55}.steam svg{display:block;width:100%;height:100%;overflow:visible}.steam path{fill:none;stroke-linecap:round}
-.spark{aspect-ratio:1;border-radius:50%;background:#ff9954;opacity:.75}.spark-b,.spark-e,.spark-h{background:#ffd17d}.spark-c,.spark-g{background:#ff6548}
-:root[data-theme="night"].atmosphere-active .steam,:root[data-theme="night"].atmosphere-active .spark{will-change:transform,opacity}
-:root[data-theme="night"].atmosphere-active .steam-one{animation:steam-left 7.2s ease-in-out infinite alternate}
-:root[data-theme="night"].atmosphere-active .steam-two{animation:steam-right 9.1s ease-in-out -2s infinite alternate}
-:root[data-theme="night"].atmosphere-active .steam-three{animation:steam-left 8.3s ease-in-out -4s infinite alternate}
-:root[data-theme="night"].atmosphere-active .spark-a,:root[data-theme="night"].atmosphere-active .spark-d,:root[data-theme="night"].atmosphere-active .spark-g{animation:ember-left 5.7s ease-in-out -1s infinite}
-:root[data-theme="night"].atmosphere-active .spark-b,:root[data-theme="night"].atmosphere-active .spark-e,:root[data-theme="night"].atmosphere-active .spark-h{animation:ember-right 7.1s ease-in-out -3s infinite}
-:root[data-theme="night"].atmosphere-active .spark-c,:root[data-theme="night"].atmosphere-active .spark-f{animation:ember-left 8.2s ease-in-out -5s infinite}
+/* Duman ve kıvılcımlar burgerin önünde; her parça ayrı katman, içerik bir kez çizilir, yalnız transform ve opacity oynar. */
+.ember-scene{position:absolute;z-index:3;inset:0;pointer-events:none}
+.steam{position:absolute;color:#fff1de;opacity:0;transform-origin:50% 100%;backface-visibility:hidden}
+:root:not([data-theme="night"]) .steam{color:#7b5a45}
+.steam svg{display:block;width:100%;height:100%;overflow:visible}.steam path{fill:none;stroke-linecap:round}
+.spark{position:absolute;border-radius:50%;opacity:0;backface-visibility:hidden}
+.spark-a{background:#ffb347;box-shadow:0 0 6px 2px #ff8a2bcc}.spark-b{background:#ffe08a;box-shadow:0 0 6px 2px #ffc54acc}.spark-c{background:#ff6a3d;box-shadow:0 0 7px 2px #ff4a1fcc}
+.atmosphere-active .steam{animation-name:steam-rise;animation-timing-function:ease-in-out;animation-iteration-count:infinite;will-change:transform,opacity}
+.atmosphere-active .spark{animation-timing-function:ease-out;animation-iteration-count:infinite;will-change:transform,opacity}
+.atmosphere-active .spark-l{animation-name:ember-left}.atmosphere-active .spark-r{animation-name:ember-right}
 :root[data-theme="night"] .hero-heading{filter:drop-shadow(0 0 9px #db422b55)}
-@keyframes steam-left{from{transform:translate3d(0,8px,0) scaleX(.9);opacity:.32}to{transform:translate3d(-9px,-12px,0) scaleX(1.08);opacity:.75}}
-@keyframes steam-right{from{transform:translate3d(0,7px,0) scaleX(1);opacity:.3}to{transform:translate3d(10px,-15px,0) scaleX(.85);opacity:.68}}
-@keyframes ember-left{0%{transform:translate3d(0,7px,0);opacity:0}30%{opacity:.9}100%{transform:translate3d(-9px,-25px,0);opacity:0}}
-@keyframes ember-right{0%{transform:translate3d(0,5px,0);opacity:0}35%{opacity:.85}100%{transform:translate3d(12px,-31px,0);opacity:0}}
+@keyframes steam-rise{0%{transform:translate3d(0,16px,0) scaleX(.85);opacity:0}25%{opacity:.9}70%{opacity:.5}100%{transform:translate3d(0,-28px,0) scaleX(1.15);opacity:0}}
+@keyframes ember-left{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate3d(-12px,-72px,0) scale(1);opacity:0}}
+@keyframes ember-right{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate3d(12px,-72px,0) scale(1);opacity:0}}
 :root[data-theme="night"] .hero-photo-wrap,:root[data-theme="night"] .hero-note,:root[data-theme="night"] .hero-stamp,:root[data-theme="night"] .hero-spark{z-index:1}
 :root[data-theme="night"] .brand-logo{mix-blend-mode:normal;background:#fff3dd}
 :root[data-theme="night"] .menu-ribbon{background:#a62c20;color:#fff0d7;border-color:#a74b39}
@@ -57,4 +53,4 @@
 @media(max-width:850px){.header-actions{gap:8px}.theme-toggle{width:40px;height:40px}}
 @media(min-width:741px) and (max-width:900px){.header-inner{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;width:calc(100% - 24px)}.brand{gap:4px}.brand-logo{width:46px;height:46px}.brand-name{font-size:16px}.brand.brand-alternate .brand-logo{width:94px;height:54px}.main-nav{justify-content:center;gap:clamp(7px,1.1vw,10px)}.main-nav a{font-size:12px}.header-actions{gap:3px}.header-actions .instagram-link{width:34px;height:40px}.order-link{min-height:40px;padding-inline:10px;font-size:12px}.theme-toggle{width:38px;height:38px}}
 @media(max-width:380px){.header-actions{gap:2px}.header-inner{gap:4px}.brand{gap:3px}.brand-logo{width:38px;height:38px}.brand-name{font-size:15px}.brand.brand-alternate .brand-logo{width:88px}.order-link{padding-inline:8px}.nav-toggle{width:36px}.theme-toggle{width:36px;height:36px}.theme-toggle svg{width:19px;height:19px}}
-@media(prefers-reduced-motion:reduce){:root[data-theme="night"].atmosphere-active .ember-scene *{animation:none}}
+@media(prefers-reduced-motion:reduce){.atmosphere-active .ember-scene *{animation:none}.spark{opacity:.85}.steam{opacity:.45}}

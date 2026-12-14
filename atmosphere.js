@@ -25,30 +25,25 @@
   let heroVisible = false;
   const hero = document.querySelector(".hero");
   const art = document.querySelector(".hero-art");
-  // Her duman ve kıvılcım ayrı bir katmandır; içerikleri sabit kalır, yalnız transform/opacity oynar.
-  // Böylece tarayıcı kareleri yeniden çizmez, ekran kartı birleştirir (iOS Safari'deki titremenin çözümü).
-  const steams = [
-    ["steam-one", "M230 286 C208 255 260 236 239 204 C219 175 253 157 242 126 C232 103 243 84 251 66", 3],
-    ["steam-two", "M315 285 C333 255 292 236 313 209 C337 179 295 157 309 132 C320 109 316 88 300 68", 2],
-    ["steam-three", "M381 289 C364 259 400 239 383 214 C366 190 395 172 389 150 C386 135 391 118 400 105", 2.4]
+  // Duman ve kıvılcımlar burgerin önünde, her biri ayrı bir katmandır. İçerikleri (bulanık SVG, parıltılı nokta)
+  // bir kez çizilir; animasyon yalnız transform ve opacity değiştirir. iOS Safari kareleri yeniden çizmez.
+  const steams = [[29, -8, 16, 32, 0, 4.6], [42, -12, 17, 36, -1.6, 5.4], [55, -7, 15, 30, -3.1, 4.9]];
+  const sparks = [
+    [8, 46, 7, -10, 3.1, 0, "a"], [14, 30, 5, 8, 3.8, -1.2, "b"], [5, 64, 6, -6, 2.9, -2.1, "c"],
+    [86, 34, 7, 10, 3.4, -.6, "a"], [92, 52, 5, -8, 2.8, -1.8, "b"], [80, 18, 6, 12, 4.1, -2.7, "c"],
+    [24, 14, 5, -12, 3.6, -.9, "b"], [70, 10, 6, 9, 3.2, -2.4, "a"], [48, 4, 5, -7, 4.4, -3.3, "c"],
+    [36, 20, 4, 6, 3.0, -1.5, "a"], [62, 22, 5, -9, 3.7, -.3, "b"], [95, 72, 6, 7, 3.3, -2.9, "a"]
   ];
-  const sparks = [["a", 98, 210, 2.5], ["b", 170, 137, 1.8], ["c", 470, 183, 2.6], ["d", 520, 110, 1.7],
-    ["e", 414, 78, 2], ["f", 135, 67, 1.7], ["g", 493, 256, 2], ["h", 71, 265, 1.9]];
+  const wisp = "M30 196 C10 168 46 150 30 120 C14 92 44 74 34 46 C28 30 32 16 38 4";
   function sceneMarkup() {
-    const steamHtml = steams.map(([name, path, width], i) => {
-      const numbers = path.match(/[\d.]+/g).map(Number);
-      const xs = numbers.filter((_, j) => j % 2 === 0), ys = numbers.filter((_, j) => j % 2 === 1);
-      const pad = 4, x = Math.min(...xs) - pad, y = Math.min(...ys) - pad;
-      const w = Math.max(...xs) + pad - x, h = Math.max(...ys) + pad - y;
-      const id = "steam-fade-" + (i + 1);
-      return `<div class="steam ${name}" style="left:${x / 6}%;top:${y / 3}%;width:${w / 6}%;height:${h / 3}%"><svg viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y + h}" x2="0" y2="${y}"><stop stop-color="#ffe1bd" stop-opacity=".64"/><stop offset=".56" stop-color="#ffd0a3" stop-opacity=".28"/><stop offset="1" stop-color="#ffd0a3" stop-opacity="0"/></linearGradient></defs><path d="${path}" stroke="url(#${id})" stroke-width="${width}"/></svg></div>`;
-    }).join("");
-    const sparkHtml = sparks.map(([name, cx, cy, r]) =>
-      `<span class="spark spark-${name}" style="left:${(cx - r) / 6}%;top:${(cy - r) / 3}%;width:${(2 * r) / 6}%"></span>`).join("");
+    const steamHtml = steams.map(([left, top, width, height, delay, duration], i) =>
+      `<div class="steam" style="left:${left}%;top:${top}%;width:${width}%;height:${height}%;animation-delay:${delay}s;animation-duration:${duration}s"><svg viewBox="0 0 60 200" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="steam-fade-${i}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset=".25" stop-color="currentColor" stop-opacity=".75"/><stop offset=".7" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient><filter id="steam-blur-${i}" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><path d="${wisp}" stroke="url(#steam-fade-${i})" stroke-width="15" filter="url(#steam-blur-${i})"/></svg></div>`).join("");
+    const sparkHtml = sparks.map(([left, top, size, drift, duration, delay, tone]) =>
+      `<span class="spark spark-${tone} spark-${drift < 0 ? "l" : "r"}" style="left:${left}%;top:${top}%;width:${size}px;height:${size}px;animation-duration:${duration}s;animation-delay:${delay}s"></span>`).join("");
     return `<div class="ember-scene" aria-hidden="true">${steamHtml}${sparkHtml}</div>`;
   }
-  if (art) art.insertAdjacentHTML("afterbegin", sceneMarkup());
-  function setActive() { root.classList.toggle("atmosphere-active", root.dataset.theme === "night" && heroVisible && !document.hidden); }
+  if (art) art.insertAdjacentHTML("beforeend", sceneMarkup());
+  function setActive() { root.classList.toggle("atmosphere-active", heroVisible && !document.hidden); }
   if (hero && "IntersectionObserver" in window) {
     new IntersectionObserver(entries => { heroVisible = entries[0].isIntersecting; setActive(); }).observe(hero);
   }
