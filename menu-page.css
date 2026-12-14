@@ -155,3 +155,10 @@ body.mp[data-cart] { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 :focus-visible { outline: 3px solid var(--red-deep); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .mp-sheet[open] { animation: none; } }
 .mp-waiter .pill { background: #1d140e; border-color: #1d140e; color: #fff7ea; }
+
+/* 3B kutu penceresi (ana sayfadaki box-view stillerini kullanır). */
+.mp-box-host { position: absolute; inset: 0; }
+.mp-item-box { justify-self: stretch; min-height: 48px; background: none; color: var(--ink); }
+.mp-item-box[hidden] { display: none; }
+.mp-box .box-view-stage { touch-action: none; }
+.mp-box .box-view-action-row { grid-template-columns: 1fr; }

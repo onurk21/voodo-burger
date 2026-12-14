@@ -345,6 +345,7 @@
       return label;
     }));
     options.querySelector("legend").textContent = dish.prices.length > 1 ? "Porsiyon seç" : "Porsiyon";
+    byId("mp-item-box").hidden = entry.categoryIndex > 2;
     itemFav.dataset.favorite = entry.key;
     syncFavorite(itemFav);
     updateSum();
@@ -453,6 +454,75 @@
     cartDialog.close();
     byId("mp-waiter").showModal();
   });
+
+  // ---- 3B kutu: ana sayfadaki kutu betiği yalnız istenince yüklenir ----
+  const boxDialog = byId("mp-box");
+  const boxHost = byId("mp-box-host");
+  const boxScene = byId("mp-box-scene");
+  const boxStatus = byId("mp-box-status");
+  const boxLayers = byId("mp-box-layers");
+  const boxButton = byId("mp-item-box");
+  const boxSource = document.querySelector("script[data-box-src]")?.dataset.boxSrc;
+  const featuredKinds = { "0-0": "voodo", "0-1": "mexico", "1-0": "chicken" };
+  let box;
+  let boxLoad;
+
+  function boxKind(entry) {
+    if (entry.categoryIndex > 2) return "";
+    return featuredKinds[entry.categoryIndex + "-" + entry.itemIndex] || "b" + entry.categoryIndex + "-" + entry.itemIndex;
+  }
+
+  function loadBox() {
+    if (window.VoodoBox?.mount) return Promise.resolve();
+    if (!boxLoad) {
+      boxLoad = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = boxSource;
+        script.async = true;
+        script.addEventListener("load", resolve, { once: true });
+        script.addEventListener("error", () => { script.remove(); boxLoad = undefined; reject(new Error("box")); }, { once: true });
+        document.head.append(script);
+      });
+    }
+    return boxLoad;
+  }
+
+  function setLayers(exploded) {
+    boxLayers.setAttribute("aria-expanded", String(exploded));
+    boxLayers.textContent = exploded ? "Birleştir" : "Katmanları ayır";
+  }
+
+  async function openBox(entry) {
+    const kind = boxKind(entry);
+    if (!kind) return;
+    itemDialog.close();
+    byId("mp-box-title").textContent = entry.dish.name;
+    setLayers(false);
+    boxDialog.showModal();
+    boxStatus.textContent = box ? "" : "Kutu yükleniyor…";
+    try {
+      await loadBox();
+      if (!box) {
+        box = window.VoodoBox.mount(boxHost, { logo: "assets/ig/logo.jpg", onActivate() {} });
+        if (!box) throw new Error("mount");
+        boxScene.setAttribute("data-mounted", "");
+      }
+      boxLayers.hidden = !box.setExploded;
+      box.reveal(kind);
+      boxStatus.textContent = "Kutuyu sürükleyerek döndürebilirsin.";
+    } catch {
+      boxStatus.textContent = "Kutu yüklenemedi. İnternet bağlantını kontrol edip yeniden dene.";
+    }
+  }
+
+  boxButton.addEventListener("click", () => { if (current) openBox(current); });
+  boxLayers.addEventListener("click", () => {
+    if (!box?.setExploded) return;
+    const exploded = boxLayers.getAttribute("aria-expanded") !== "true";
+    box.setExploded(exploded);
+    setLayers(exploded);
+  });
+  boxDialog.addEventListener("close", () => { box?.reset?.(); });
 
   // ---- Pencere kapatma ----
   document.querySelectorAll("dialog").forEach((dialog) => {
