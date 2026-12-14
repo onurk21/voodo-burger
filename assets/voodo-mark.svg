@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <path id="ring" d="M80 28a52 52 0 1 1-.01 0Z"/>
+  </defs>
+  <path d="M80 5c40 0 73 30 75 69 3 43-31 81-76 81C38 155 6 124 5 83 4 42 37 5 80 5Z" fill="#fff3dd" stroke="#272016" stroke-width="1.7"/>
+  <circle cx="80" cy="80" r="66.3" fill="#ffbd22" stroke="#272016" stroke-width="3.2"/>
+  <circle cx="80" cy="80" r="41.8" fill="none" stroke="#272016" stroke-width="1.5" stroke-dasharray="1 2.8"/>
+  <text fill="#272016" font-family="Arial, sans-serif" font-size="10.6" font-weight="900" letter-spacing="1.45"><textPath href="#ring" startOffset="1%">VOODO BURGER  ✦  TARSUS  ✦  VOODO BURGER  ✦  TARSUS  ✦</textPath></text>
+  <path fill="#fff3dd" stroke="#272016" stroke-width="3" stroke-linejoin="round" d="M59 75c3-12 12-18 22-18 10 0 19 7 22 18H59Zm-2 7c5 0 4 5 10 5 4 0 6-4 10-4s6 4 11 4 5-4 10-4h6m-48 9c6 11 13 15 24 15 11 0 19-5 24-15H56Z"/>
+  <path d="M72 67l-2 2m18-4 1 2m6 1 2 2" stroke="#272016" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M113 65v15m-7.5-7.5h15M48 93v10m-5-5h10" stroke="#e63723" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

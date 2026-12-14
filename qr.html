@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#fff3dd">
+  <title>Voodo Burger — Menü Karekodu</title>
+  <link rel="icon" href="assets/voodo-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/qr/card.css">
+  <script src="assets/qr/qrcode-generator.js" defer></script>
+  <script src="assets/qr/card.js" defer></script>
+</head>
+<body class="qr-page">
+  <main class="qr-layout frame">
+    <section class="qr-controls" aria-labelledby="qr-title">
+      <h1 id="qr-title">MENÜ <em>KAREKODU</em></h1>
+      <p>Yayındaki Voodo Burger menüsüne açılan bir masa kartı oluştur.</p>
+      <form id="qr-form" novalidate>
+        <label for="qr-address">Yayın adresi</label>
+        <div class="qr-form-row">
+          <input id="qr-address" type="url" placeholder="https://" maxlength="340" autocomplete="url" required>
+          <button class="pill pill-dark" type="submit">Karekod Oluştur</button>
+        </div>
+      </form>
+      <p id="qr-status" class="qr-status" role="status"></p>
+      <p id="qr-destination" class="qr-destination" hidden>
+        <a class="text-link" id="qr-preview-link" target="_blank" rel="noopener noreferrer"></a>
+      </p>
+      <button class="pill pill-red" type="button" id="qr-print" hidden>Yazdır / PDF Kaydet</button>
+      <noscript><p>Karekod oluşturmak için JavaScript’i etkinleştir.</p></noscript>
+    </section>
+
+    <article class="qr-card" id="qr-card" aria-labelledby="qr-card-title" hidden>
+      <img class="qr-brand-logo" src="assets/ig/logo.jpg" alt="Voodo Burger" width="86" height="86">
+      <p class="qr-store">TARSUS · MERSİN</p>
+      <h2 id="qr-card-title">MENÜ</h2>
+      <div id="qr-graphic" class="qr-graphic"></div>
+      <p class="qr-card-help">Telefonunun kamerasıyla okut.</p>
+    </article>
+  </main>
+</body>
+</html>
