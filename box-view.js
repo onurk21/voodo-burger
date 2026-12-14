@@ -41,6 +41,9 @@
       status.textContent = zoom > 1 ? `Büyütme %${Math.round(zoom * 100)}. Görseli sürükleyerek incele.` : interactive ? 'Sığdırıldı · %100. Kutuyu sürükleyerek döndürebilirsin.' : 'Sığdırıldı · %100. Yakınlaştırarak inceleyebilirsin.';
     }
   }
+  function fitScene() {
+    zoom = 1; x = y = 0; updateZoom();
+  }
   function syncControls() {
     proxyOpen.textContent = openSource.textContent.trim();
     proxyLayers.hidden = layersSource.hidden || result.hidden;
@@ -50,8 +53,8 @@
   new MutationObserver(syncControls).observe(document.getElementById('surpriz'), {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','aria-expanded']});
   trigger.addEventListener('click', () => {
     if (dialog.open) return;
-    trigger.hidden = true; scene.replaceWith(placeholder); stage.append(scene); zoom = window.matchMedia('(orientation: portrait)').matches ? 1.45 : 1; x = y = 0; syncControls();
-    try { dialog.showModal(); x = zoom > 1 ? -stage.clientWidth * .06 : 0; updateZoom(); close.focus(); } catch (_) { placeholder.replaceWith(scene); trigger.hidden = false; }
+    trigger.hidden = true; scene.replaceWith(placeholder); stage.append(scene); syncControls();
+    try { dialog.showModal(); fitScene(); close.focus(); } catch (_) { placeholder.replaceWith(scene); trigger.hidden = false; }
   });
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
@@ -62,7 +65,7 @@
   proxyLayers.addEventListener('click', () => { layersSource.click(); syncControls(); });
   plus.addEventListener('click', () => { zoom = Math.min(2.5, zoom + .25); updateZoom(); });
   minus.addEventListener('click', () => { zoom = Math.max(1, zoom - .25); updateZoom(); });
-  fit.addEventListener('click', () => { zoom = 1; x = y = 0; updateZoom(); });
+  fit.addEventListener('click', fitScene);
   stage.addEventListener('pointerdown', event => {
     if (zoom <= 1 || !event.isPrimary || event.button !== 0) return;
     drag = {id:event.pointerId, x:event.clientX, y:event.clientY, panX:x, panY:y};
