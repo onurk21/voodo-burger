@@ -146,8 +146,8 @@
       const pick = element('span', 'vx-fighter-pick');
       pick.innerHTML = `Seç ${arrow}`;
       card.append(visual, productCopy(option), pick);
-      card.addEventListener('click', (event) => {
-        if (event.detail > 1 || performance.now() < lockedUntil || game.over) return;
+      card.addEventListener('click', () => {
+        if (performance.now() < lockedUntil || game.over) return;
         lockedUntil = performance.now() + 310;
         game.winner = option;
         game.index++;

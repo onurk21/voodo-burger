@@ -325,7 +325,7 @@ html[data-theme="night"] :is(#battle-entry, #kitchen-stories, .vx-battle-dialog,
 }
 .vx-story-bar {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   left: 11px;
   right: 11px;
   top: max(10px, env(safe-area-inset-top));
