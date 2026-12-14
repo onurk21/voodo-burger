@@ -14,6 +14,13 @@
 
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const menu = window.VoodoMenu || [];
+  const dishes = menu.flatMap((category) => category.items.map((dish) => ({
+    key: category.label + "|" + dish.name,
+    category,
+    dish
+  })));
+  const dishByKey = new Map(dishes.map((entry) => [entry.key, entry]));
+  const entryByDish = new Map(dishes.map((entry) => [entry.dish, entry]));
   let box;
   const burgers = [
     {
@@ -66,6 +73,15 @@
     })
   ));
   const optionByDish = new Map(burgerOptions.map((option) => [option.dish, option]));
+  const stillPath = ["assets", "box", "stills", ""].join("/");
+  const stillSource = document.querySelector('meta[name="voodo-stills"]')?.content || stillPath;
+
+  function burgerPoster(value) {
+    if (value.startsWith("data:")) return value;
+    const file = value.startsWith(stillPath) ? value.slice(stillPath.length) : value + ".webp";
+    if (!/^[a-z0-9-]+\.webp$/.test(file)) return "";
+    return window.__voodoAssets?.[stillPath + file] || stillSource + file;
+  }
 
   const originalLogo = "assets/ig/logo.jpg";
   const logos = new Map([
@@ -228,9 +244,248 @@
   const caption = byId("menu-feature-caption");
   const menuInstagram = byId("menu-instagram");
   const itemDialog = byId("item-dialog");
+  const itemFavorite = byId("item-dialog-favorite");
   const tabs = [];
   let itemBoxOption;
   const currency = new Intl.NumberFormat("tr-TR");
+  const favoritesKey = "voodo-favorites";
+  const favoritesDialog = byId("favorites-dialog");
+  const openFavorites = byId("menu-favorites");
+  const favoritesList = byId("favorites-list");
+  const favorites = new Set();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(favoritesKey));
+    if (Array.isArray(saved)) saved.filter((key) => dishByKey.has(key)).forEach((key) => favorites.add(key));
+  } catch {}
+
+  function syncFavorite(button) {
+    const entry = dishByKey.get(button.dataset.favorite);
+    if (!entry) return;
+    const saved = favorites.has(entry.key);
+    button.setAttribute("aria-pressed", String(saved));
+    button.setAttribute("aria-label", entry.dish.name + " favorisi");
+    button.title = saved ? "Favorilerden kaldır" : "Favorilerime ekle";
+    if (button === itemFavorite) button.querySelector("span").textContent = button.title;
+  }
+
+  function favoriteButton(entry, className) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.dataset.favorite = entry.key;
+    button.append(graphic("i-heart"));
+    syncFavorite(button);
+    return button;
+  }
+
+  function renderFavorites() {
+    byId("favorites-count").textContent = favorites.size;
+    byId("favorites-empty").hidden = favorites.size > 0;
+    favoritesList.replaceChildren(...Array.from(favorites, (key) => {
+      const entry = dishByKey.get(key);
+      const row = document.createElement("li");
+      const details = document.createElement("button");
+      const group = document.createElement("small");
+      details.type = "button";
+      details.className = "favorite-product";
+      details.setAttribute("aria-haspopup", "dialog");
+      details.append(document.createTextNode(entry.dish.name));
+      group.textContent = entry.category.label;
+      details.append(group);
+      details.addEventListener("click", () => {
+        favoritesDialog.close();
+        openItem(entry.category, entry.dish);
+      });
+      row.append(details, favoriteButton(entry, "favorite-toggle"));
+      return row;
+    }));
+  }
+
+  function sendHeart(button) {
+    if (reduceMotion.matches || !button.animate) return;
+    const from = button.getBoundingClientRect();
+    const to = openFavorites.getBoundingClientRect();
+    const distance = (a, size, limit) => Math.min(limit - 15, Math.max(15, a + size / 2));
+    const startX = distance(from.left, from.width, innerWidth);
+    const startY = distance(from.top, from.height, innerHeight);
+    const endX = distance(to.left, to.width, innerWidth);
+    const endY = distance(to.top, to.height, innerHeight);
+    const icon = graphic("i-heart");
+    icon.classList.add("favorite-flight");
+    icon.style.left = startX + "px";
+    icon.style.top = startY + "px";
+    (button.closest("dialog[open]") || document.body).append(icon);
+    icon.animate([
+      { transform: "translate(-50%, -50%) scale(.8)", opacity: 1 },
+      { transform: "translate(calc(-50% + " + (endX - startX) + "px), calc(-50% + " + (endY - startY) + "px)) scale(.45)", opacity: .1 }
+    ], { duration: 440, easing: "cubic-bezier(.27,.76,.46,1)" }).finished.then(() => icon.remove(), () => icon.remove());
+    openFavorites.animate([{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { delay: 275, duration: 260 });
+  }
+
+  function toggleFavorite(button) {
+    const entry = dishByKey.get(button.dataset.favorite);
+    if (!entry) return;
+    const adding = !favorites.has(entry.key);
+    if (adding) {
+      favorites.add(entry.key);
+      sendHeart(button);
+    } else {
+      favorites.delete(entry.key);
+    }
+    try { localStorage.setItem(favoritesKey, JSON.stringify([...favorites])); } catch {}
+    const position = Array.from(favoritesList.children).indexOf(button.closest("li"));
+    renderFavorites();
+    document.querySelectorAll("button[data-favorite]").forEach(syncFavorite);
+    if (position >= 0) {
+      const nearest = favoritesList.children[Math.min(position, favoritesList.children.length - 1)];
+      (nearest?.querySelector(".favorite-toggle") || favoritesDialog.querySelector(".dialog-close")).focus();
+    }
+    byId("favorites-status").textContent = entry.dish.name + (adding ? " favorilerine eklendi." : " favorilerinden kaldırıldı.");
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-favorite]");
+    if (button) toggleFavorite(button);
+  });
+  openFavorites.addEventListener("click", () => favoritesDialog.showModal());
+  renderFavorites();
+
+  const builderDialog = byId("builder-dialog");
+  const builderForm = byId("builder-form");
+  const builderBurger = byId("builder-burger");
+  const builderDrink = byId("builder-drink");
+  const builderUndo = byId("builder-undo");
+  const builderReset = byId("builder-reset");
+  const builderReceipt = byId("builder-receipt");
+  const receiptPreview = byId("receipt-preview");
+  const itemBuilder = byId("item-dialog-build");
+  const builderSides = [
+    ["fries", dishes.find((entry) => entry.dish.name === "Patates Kızartması" && entry.dish.prices[0]?.amount === "250 g")],
+    ["ketchup", dishes.find((entry) => entry.dish.name === "Ketçap")],
+    ["mayonnaise", dishes.find((entry) => entry.dish.name === "Mayonez")]
+  ].filter(([, entry]) => entry);
+  const sideKeys = new Set(builderSides.map(([name, entry]) => entry.key));
+  const drinks = dishes.filter((entry) => entry.category.label === "İçecek ve Sos" && !sideKeys.has(entry.key));
+  const blankBuilder = { burger: "", drink: "", fries: false, ketchup: false, mayonnaise: false };
+  let builderState = { ...blankBuilder };
+  const builderHistory = [];
+
+  function appendOptions(select, entries) {
+    for (const entry of entries) {
+      const option = document.createElement("option");
+      option.value = entry.key;
+      option.textContent = entry.dish.name + " · " + currency.format(entry.dish.prices[0].value) + " TL";
+      select.append(option);
+    }
+  }
+
+  for (const category of menu.slice(0, 3)) {
+    const group = document.createElement("optgroup");
+    group.label = category.label;
+    appendOptions(group, category.items.map((dish) => entryByDish.get(dish)));
+    builderBurger.append(group);
+  }
+  appendOptions(builderDrink, drinks);
+  for (const [name, { dish }] of builderSides) {
+    const price = dish.prices[0];
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    const title = document.createElement("span");
+    const amount = document.createElement("strong");
+    input.type = "checkbox";
+    input.name = name;
+    title.textContent = dish.name + (price.amount ? " · " + price.amount : "");
+    amount.textContent = currency.format(price.value) + " TL";
+    label.className = "builder-addon";
+    label.append(input, title, amount);
+    byId("builder-extra-options").append(label);
+  }
+
+  function receiptRows() {
+    const burger = dishByKey.get(builderState.burger);
+    if (!burger) return [];
+    const entries = [burger, ...builderSides.filter(([name]) => builderState[name]).map(([, entry]) => entry)];
+    const drink = dishByKey.get(builderState.drink);
+    if (drink) entries.push(drink);
+    return entries.map(({ dish: { name, prices: [price] } }) => ({
+      name, portion: price.amount || "1 adet", quantity: 1, unitPrice: price.value
+    }));
+  }
+
+  function updateBuilder() {
+    builderBurger.value = builderState.burger;
+    builderDrink.value = builderState.drink;
+    for (const [name] of builderSides) builderForm.elements[name].checked = builderState[name];
+    builderUndo.disabled = !builderHistory.length;
+    builderReset.disabled = !Object.values(builderState).some(Boolean);
+    const rows = receiptRows();
+    builderReceipt.hidden = !rows.length;
+    const chosen = dishByKey.get(builderState.burger);
+    const kind = chosen && optionByDish.get(chosen.dish)?.kind;
+    if (kind && builderDialog.open) {
+      const src = burgerPoster(kind);
+      if (receiptPreview.getAttribute("src") !== src) {
+        receiptPreview.hidden = false;
+        receiptPreview.src = src;
+      }
+    } else {
+      receiptPreview.hidden = true;
+      receiptPreview.removeAttribute("src");
+    }
+    byId("receipt-lines").replaceChildren(...rows.map((entry) => {
+      const row = document.createElement("li");
+      const item = document.createElement("span");
+      const portion = document.createElement("small");
+      const price = document.createElement("strong");
+      item.textContent = entry.name;
+      portion.textContent = entry.portion;
+      price.textContent = currency.format(entry.unitPrice * entry.quantity) + " TL";
+      item.append(portion);
+      row.append(item, price);
+      return row;
+    }));
+    const total = rows.reduce((sum, entry) => sum + entry.unitPrice * entry.quantity, 0);
+    byId("receipt-total").textContent = currency.format(total) + " TL";
+  }
+
+  function changeBuilder(next) {
+    if (Object.keys(builderState).every((key) => builderState[key] === next[key])) return;
+    builderHistory.push(builderState);
+    builderState = next;
+    updateBuilder();
+  }
+
+  function openBuilder(option) {
+    builderDialog.showModal();
+    const burger = option && entryByDish.get(option.dish).key;
+    if (burger && burger !== builderState.burger) changeBuilder({ ...builderState, burger });
+    else updateBuilder();
+  }
+
+  byId("menu-build").addEventListener("click", () => openBuilder());
+  itemBuilder.addEventListener("click", () => {
+    if (!itemBoxOption) return;
+    itemDialog.close();
+    openBuilder(itemBoxOption);
+  });
+  builderForm.addEventListener("submit", (event) => event.preventDefault());
+  builderForm.addEventListener("change", ({ target }) => {
+    if (target instanceof HTMLSelectElement || target instanceof HTMLInputElement) {
+      changeBuilder({ ...builderState, [target.name]: target.type === "checkbox" ? target.checked : target.value });
+    }
+  });
+  builderUndo.addEventListener("click", () => {
+    if (!builderHistory.length) return;
+    builderState = builderHistory.pop();
+    updateBuilder();
+  });
+  builderReset.addEventListener("click", () => changeBuilder({ ...blankBuilder }));
+  builderDialog.addEventListener("close", () => {
+    receiptPreview.hidden = true;
+    receiptPreview.removeAttribute("src");
+  });
+  receiptPreview.addEventListener("error", () => { receiptPreview.hidden = true; });
 
   function priceEntries(prices) {
     return prices.map(({ amount, value }) => {
@@ -251,6 +506,8 @@
   }
 
   function openItem(category, dish) {
+    itemFavorite.dataset.favorite = entryByDish.get(dish).key;
+    syncFavorite(itemFavorite);
     byId("item-dialog-title").textContent = dish.name;
     byId("item-dialog-category").textContent = category.label;
     byId("item-dialog-description").textContent = dish.details;
@@ -262,6 +519,7 @@
     itemBoxOption = optionByDish.get(dish);
     byId("item-dialog-box").hidden = !itemBoxOption;
     byId("item-dialog-sides").hidden = !itemBoxOption;
+    itemBuilder.hidden = !itemBoxOption;
     itemDialog.showModal();
   }
 
@@ -286,11 +544,13 @@
     }
 
     const entries = category.items.map((dish) => {
+      const row = document.createElement("div");
       const button = document.createElement("button");
       const name = document.createElement("span");
       const description = document.createElement("span");
       const prices = document.createElement("span");
       button.type = "button";
+      row.className = "menu-row";
       button.className = "menu-item";
       button.setAttribute("aria-haspopup", "dialog");
       name.className = "menu-item-name";
@@ -301,9 +561,10 @@
       prices.append(...priceEntries(dish.prices));
       button.append(name);
       if (dish.description) button.append(description);
-      button.append(prices, graphic("i-external"));
+      button.append(prices);
       button.addEventListener("click", () => openItem(category, dish));
-      return button;
+      row.append(button, favoriteButton(entryByDish.get(dish), "favorite-toggle"));
+      return row;
     });
     menuItems.replaceChildren(...entries);
     if (focusTab) tabs[index].focus();
@@ -409,7 +670,7 @@
     if (!burger) return;
     showCategory(burger.category);
     location.hash = "menu";
-    const item = menuItems.children[burger.item];
+    const item = menuItems.querySelectorAll(".menu-item")[burger.item];
     item?.focus({ preventScroll: true });
     byId("menu").scrollIntoView();
     item?.click();
@@ -417,11 +678,20 @@
   byId("item-dialog-box").addEventListener("click", () => {
     if (!itemBoxOption) return;
     itemDialog.close();
-    revealBurger(itemBoxOption);
+    showSelection(itemBoxOption.kind);
+  });
+
+  function showSelection(kind) {
+    const option = burgerOptions.find((burger) => burger.kind === kind);
+    if (!option) return false;
+    revealBurger(option);
     location.hash = "surpriz";
     surpriseResult.focus({ preventScroll: true });
     byId("surpriz").scrollIntoView();
-  });
+    return true;
+  }
+
+  window.VoodoSelection = { options: burgerOptions, show: showSelection, poster: burgerPoster };
 
   function updateBoxStatus(message) {
     boxStatus.textContent = message;

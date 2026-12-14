@@ -1,0 +1,57 @@
+/* Gece atmosferi ve saat göstergeleri. */
+.theme-toggle{display:inline-grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border:1.5px solid var(--ink);border-radius:50%;background:transparent;color:var(--ink)}
+.theme-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle:hover{background:var(--ink);color:var(--paper)}
+[data-hours]{display:inline-flex;align-items:center;gap:.48em;font-weight:700}
+[data-hours]::before{content:"";display:inline-block;flex:none;width:.55em;height:.55em;border-radius:50%;background:currentColor}
+[data-hours][data-open="true"]{color:#286c43}[data-hours][data-open="false"]{color:#a62b21}
+.hours-copy{display:grid;gap:1px;line-height:1.2}.hours-detail{font-size:.9em;font-weight:600}.hours-rule{font-size:.82em;font-weight:400;margin-top:4px}
+.contact [data-hours][data-open]{color:#fff3dd}.contact [data-hours][data-open="true"]::before{background:#9cf3ad}.contact [data-hours][data-open="false"]::before{background:#ffc0ae}
+:root[data-theme="night"]{color-scheme:dark;--paper:#191512;--ink:#fff0d7;--soft-ink:#d4c2ae;--rule:#79685b;--red:#ff674e;--red-deep:#ff806c;--yellow:#bd782c;--cream:#fff0d7;--white:#fff0d7;--dark:#191512;--paper-grain:none;--ink-grain:none}
+:root[data-theme="night"] body{background:#191512}
+:root[data-theme="night"] .hero-description{color:#dfcbb7}
+:root[data-theme="night"] .paint-swipe{opacity:.16}
+:root[data-theme="night"] .hero-art::before{content:"";position:absolute;inset:8% -4% 3%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse,#dc552588 0%,#a5362548 43%,transparent 72%);pointer-events:none}
+.ember-scene{display:none;position:absolute;z-index:0;left:0;top:0;width:100%;height:60%;overflow:visible;pointer-events:none}
+:root[data-theme="night"] .ember-scene{display:block}
+.steam{opacity:.55;transform-box:fill-box;transform-origin:center}.steam path{fill:none;stroke:url(#steam-fade);stroke-width:3;stroke-linecap:round}
+.steam-two path{stroke-width:2}.steam-three path{stroke-width:2.4}
+.spark{fill:#ff9954;opacity:.75;transform-box:fill-box;transform-origin:center}.spark-b,.spark-e,.spark-h{fill:#ffd17d}.spark-c,.spark-g{fill:#ff6548}
+:root[data-theme="night"].atmosphere-active .steam-one{animation:steam-left 7.2s ease-in-out infinite alternate}
+:root[data-theme="night"].atmosphere-active .steam-two{animation:steam-right 9.1s ease-in-out -2s infinite alternate}
+:root[data-theme="night"].atmosphere-active .steam-three{animation:steam-left 8.3s ease-in-out -4s infinite alternate}
+:root[data-theme="night"].atmosphere-active .spark-a,:root[data-theme="night"].atmosphere-active .spark-d,:root[data-theme="night"].atmosphere-active .spark-g{animation:ember-left 5.7s ease-in-out -1s infinite}
+:root[data-theme="night"].atmosphere-active .spark-b,:root[data-theme="night"].atmosphere-active .spark-e,:root[data-theme="night"].atmosphere-active .spark-h{animation:ember-right 7.1s ease-in-out -3s infinite}
+:root[data-theme="night"].atmosphere-active .spark-c,:root[data-theme="night"].atmosphere-active .spark-f{animation:ember-left 8.2s ease-in-out -5s infinite}
+:root[data-theme="night"] .hero-heading{filter:drop-shadow(0 0 9px #db422b55)}
+@keyframes steam-left{from{transform:translate(0,8px) scaleX(.9);opacity:.32}to{transform:translate(-9px,-12px) scaleX(1.08);opacity:.75}}
+@keyframes steam-right{from{transform:translate(0,7px) scaleX(1);opacity:.3}to{transform:translate(10px,-15px) scaleX(.85);opacity:.68}}
+@keyframes ember-left{0%{transform:translate(0,7px);opacity:0}30%{opacity:.9}100%{transform:translate(-9px,-25px);opacity:0}}
+@keyframes ember-right{0%{transform:translate(0,5px);opacity:0}35%{opacity:.85}100%{transform:translate(12px,-31px);opacity:0}}
+:root[data-theme="night"] .hero-photo-wrap,:root[data-theme="night"] .hero-note,:root[data-theme="night"] .hero-stamp,:root[data-theme="night"] .hero-spark{z-index:1}
+:root[data-theme="night"] .brand-logo{mix-blend-mode:normal;background:#fff3dd}
+:root[data-theme="night"] .menu-ribbon{background:#a62c20;color:#fff0d7;border-color:#a74b39}
+:root[data-theme="night"] .surprise{background:#342219;border-color:#79685b}
+:root[data-theme="night"] .surprise h2 em{color:#ff806c}
+:root[data-theme="night"] .surprise-result-actions .text-link[aria-expanded="true"]{color:#ffad8d}
+:root[data-theme="night"] .contact{background:#46201c;color:#fff0d7;border-color:#79685b}
+:root[data-theme="night"] .contact h2 em,:root[data-theme="night"] .contact-spark{color:#ffc475}
+:root[data-theme="night"] .contact-photo{background:#fff3dd}
+:root[data-theme="night"] .menu-feature figcaption{color:#fff3dd}
+:root[data-theme="night"] .menu-tab:hover{background:#463328}
+:root[data-theme="night"] .round-button{color:inherit}
+:root[data-theme="night"] .round-button:hover{color:var(--paper)}
+:root[data-theme="night"] .pill-red{background:#a52d21;color:#fff3dd;border-color:#ff806c}
+:root[data-theme="night"] .pill-red:hover{background:#bf3929}
+:root[data-theme="night"] .pill-dark:hover{background:#e7c6a8;color:#191512}
+:root[data-theme="night"] .pill-cream:hover{background:#bd782c;color:#191512}
+:root[data-theme="night"] .gallery-dialog{background:#191512;color:#fff0d7;border-color:#79685b}
+:root[data-theme="night"] .gallery-dialog .dialog-close,:root[data-theme="night"] .gallery-dialog-controls .round-button{background:#191512;color:#fff0d7}
+:root[data-theme="night"] [data-hours][data-open="true"]{color:#a1edba}
+:root[data-theme="night"] [data-hours][data-open="false"]{color:#ffae9f}
+:root[data-theme="night"] .contact [data-hours][data-open]{color:#fff0d7}
+:root[data-theme="night"] :focus-visible{outline-color:#ffc475}
+@media(max-width:850px){.header-actions{gap:8px}.theme-toggle{width:40px;height:40px}}
+@media(min-width:741px) and (max-width:900px){.header-inner{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;width:calc(100% - 24px)}.brand{gap:4px}.brand-logo{width:46px;height:46px}.brand-name{font-size:16px}.brand.brand-alternate .brand-logo{width:94px;height:54px}.main-nav{justify-content:center;gap:clamp(7px,1.1vw,10px)}.main-nav a{font-size:12px}.header-actions{gap:3px}.header-actions .instagram-link{width:34px;height:40px}.order-link{min-height:40px;padding-inline:10px;font-size:12px}.theme-toggle{width:38px;height:38px}}
+@media(max-width:380px){.header-actions{gap:2px}.header-inner{gap:4px}.brand{gap:3px}.brand-logo{width:38px;height:38px}.brand-name{font-size:15px}.brand.brand-alternate .brand-logo{width:88px}.order-link{padding-inline:8px}.nav-toggle{width:36px}.theme-toggle{width:36px;height:36px}.theme-toggle svg{width:19px;height:19px}}
+@media(prefers-reduced-motion:reduce){:root[data-theme="night"].atmosphere-active .ember-scene *{animation:none}}
