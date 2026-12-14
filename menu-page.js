@@ -331,6 +331,8 @@
     byId("mp-item-details").textContent = dish.details || dish.description || "";
     byId("mp-item-details").hidden = !(dish.details || dish.description);
     byId("mp-item-note").hidden = !category.showSource;
+    byId("mp-item-credit").textContent = dish.credit || "";
+    byId("mp-item-credit").hidden = !dish.credit;
     options.hidden = dish.prices.length < 2 && !dish.prices[0].amount;
     optionList.replaceChildren(...dish.prices.map((price, i) => {
       const label = element("label", "mp-option");

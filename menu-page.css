@@ -48,8 +48,8 @@ body.mp[data-cart] { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 [data-filtering] .mp-group-count { display: none; }
 .mp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; border-bottom: 1px solid var(--mp-line); }
 .mp-row-open { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: start; min-width: 0; padding: 12px 0; border: 0; background: none; color: inherit; text-align: start; }
-.mp-media { display: grid; place-items: center; width: 96px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: var(--mp-card); color: var(--red-deep); font: 400 34px/1 var(--title-font); }
-.mp-media img { width: 100%; height: 100%; object-fit: cover; }
+.mp-media { display: grid; place-items: center; width: 96px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: #fff; color: var(--red-deep); font: 400 34px/1 var(--title-font); }
+.mp-media img { width: 100%; height: 100%; object-fit: contain; }
 .mp-row-body { display: grid; gap: 3px; min-width: 0; }
 .mp-row-name { font-size: 16px; font-weight: 800; line-height: 1.18; overflow-wrap: anywhere; }
 .mp-row-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--soft-ink); font-size: 13px; line-height: 1.38; }
@@ -89,7 +89,7 @@ body.mp[data-cart] { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .mp-sheet[open] { animation: mp-rise .24s cubic-bezier(.2, .8, .24, 1); }
 @keyframes mp-rise { from { transform: translate3d(0, 28px, 0); opacity: .4; } to { transform: none; opacity: 1; } }
 .mp-sheet-close { position: sticky; z-index: 2; top: 10px; float: right; display: grid; place-items: center; width: 44px; height: 44px; margin: 10px 10px -54px 0; padding: 0; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); }
-.mp-item-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 1.5px solid var(--ink); background: var(--mp-card); }
+.mp-item-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-bottom: 1.5px solid var(--ink); background: #fff; }
 .mp-item-photo[hidden] { display: none; }
 .mp-sheet-body { display: grid; gap: 12px; padding: 18px 20px max(22px, env(safe-area-inset-bottom)); }
 .mp-item-category { margin: 0; color: var(--red-deep); font-size: 13px; font-weight: 800; }
