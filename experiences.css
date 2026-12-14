@@ -172,8 +172,7 @@ html[data-theme="night"] :is(#battle-entry, #kitchen-stories, .vx-battle-dialog,
 }
 .vx-burger-art { display: block; position: relative; width: 100%; height: 100%; }
 .vx-burger-art > img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.vx-burger-art > svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.vx-burger-art foreignObject img { width: 100%; height: 100%; object-fit: contain; clip-path: circle(50%); }
+.vx-burger-art > svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: multiply; }
 .vx-fighter-visual .vx-burger-art { transform: scale(1.07); }
 .vx-fighter-copy { display: flex; flex-direction: column; gap: 6px; padding: clamp(8px, 1.7vw, 18px); }
 .vx-fighter-name, .vx-winner-copy h3 {

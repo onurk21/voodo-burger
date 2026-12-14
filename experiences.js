@@ -60,24 +60,9 @@
     image.width = 720;
     image.height = 576;
     const art = element('span', 'vx-burger-art');
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 720 576');
-    svg.setAttribute('aria-hidden', 'true');
-    const brand = document.querySelector('.brand-logo');
-    const logo = brand?.currentSrc || brand?.src || 'assets/ig/logo.jpg';
-    // The static box art leaves these three positions clear for its active logo.
-    const plate = [[548, 188, 77, 78, 4], [141, 430, 38, 63, -29], [448, 482, 60, 57, 18]];
-    for (const [x, y, width, height, tilt] of plate) {
-      const stamp = document.createElementNS(svg.namespaceURI, 'foreignObject');
-      stamp.setAttribute('x', x - width / 2);
-      stamp.setAttribute('y', y - height / 2);
-      stamp.setAttribute('width', width);
-      stamp.setAttribute('height', height);
-      stamp.setAttribute('transform', `rotate(${tilt} ${x} ${y})`);
-      stamp.append(photo(logo, '', true));
-      svg.append(stamp);
-    }
-    art.append(image, svg);
+    art.append(image);
+    const stamps = window.VoodoSelection?.stamps(kind);
+    if (stamps) art.append(stamps);
     return art;
   }
 
@@ -178,7 +163,9 @@
 
     function productCopy(option) {
       const details = element('span', 'vx-fighter-copy');
-      details.append(element('strong', 'vx-fighter-name', option.dish.name),
+      const name = element('strong', 'vx-fighter-name', option.dish.name);
+      name.lang = 'en';
+      details.append(name,
         element('span', 'vx-fighter-details', option.dish.description), element('span', 'vx-fighter-price', priceText(option.dish)));
       return details;
     }
@@ -215,6 +202,7 @@
       visual.append(burgerArt(winner.kind, `${winner.dish.name} sunumu`));
       const copy = element('div', 'vx-winner-copy');
       const title = element('h3', '', winner.dish.name);
+      title.lang = 'en';
       title.tabIndex = -1;
       const actions = element('div', 'vx-winner-actions');
       const openBox = element('button', 'vx-action vx-action-primary', 'Kazananı kutuda gör');

@@ -75,12 +75,14 @@
   const optionByDish = new Map(burgerOptions.map((option) => [option.dish, option]));
   const stillPath = ["assets", "box", "stills", ""].join("/");
   const stillSource = document.querySelector('meta[name="voodo-stills"]')?.content || stillPath;
+  const stillRevision = document.querySelector('meta[name="voodo-poster-revision"]')?.content || "";
+  const stillQuery = /^[a-f0-9]{12}$/.test(stillRevision) ? "?v=" + stillRevision : "";
 
   function burgerPoster(value) {
     if (value.startsWith("data:")) return value;
     const file = value.startsWith(stillPath) ? value.slice(stillPath.length) : value + ".webp";
     if (!/^[a-z0-9-]+\.webp$/.test(file)) return "";
-    return window.__voodoAssets?.[stillPath + file] || stillSource + file;
+    return window.__voodoAssets?.[stillPath + file] || stillSource + file + stillQuery;
   }
 
   const originalLogo = "assets/ig/logo.jpg";
@@ -99,6 +101,7 @@
   let activeLogo = logos.get(queryLogo) || logos.get(configuredLogo)
     || (customLogo && (window.__voodoAssets?.[customLogo] || customLogo)) || originalLogo;
   const brandElements = document.querySelectorAll(".brand");
+  const receiptLogo = byId("receipt-logo");
 
   function restoreOriginalLogo() {
     if (activeLogo === originalLogo) return;
@@ -107,6 +110,7 @@
       brand.classList.remove("brand-alternate");
       brand.querySelector("img").src = originalLogo;
     }
+    receiptLogo.src = originalLogo;
     box?.setLogo?.(originalLogo);
   }
 
@@ -117,6 +121,8 @@
       image.addEventListener("error", restoreOriginalLogo, { once: true });
       image.src = activeLogo;
     }
+    receiptLogo.addEventListener("error", restoreOriginalLogo, { once: true });
+    receiptLogo.src = activeLogo;
   }
 
   const navigation = byId("site-navigation");
@@ -359,6 +365,7 @@
   const builderReset = byId("builder-reset");
   const builderReceipt = byId("builder-receipt");
   const receiptPreview = byId("receipt-preview");
+  const receiptPoster = receiptPreview.querySelector("img");
   const itemBuilder = byId("item-dialog-build");
   const builderSides = [
     ["fries", dishes.find((entry) => entry.dish.name === "Patates Kızartması" && entry.dish.prices[0]?.amount === "250 g")],
@@ -425,13 +432,14 @@
     const kind = chosen && optionByDish.get(chosen.dish)?.kind;
     if (kind && builderDialog.open) {
       const src = burgerPoster(kind);
-      if (receiptPreview.getAttribute("src") !== src) {
+      if (receiptPoster.getAttribute("src") !== src) {
+        const stamps = posterStamps(kind);
+        receiptPreview.replaceChildren(receiptPoster, ...(stamps ? [stamps] : []));
         receiptPreview.hidden = false;
-        receiptPreview.src = src;
+        receiptPoster.src = src;
       }
     } else {
-      receiptPreview.hidden = true;
-      receiptPreview.removeAttribute("src");
+      clearReceiptPreview();
     }
     byId("receipt-lines").replaceChildren(...rows.map((entry) => {
       const row = document.createElement("li");
@@ -481,11 +489,13 @@
     updateBuilder();
   });
   builderReset.addEventListener("click", () => changeBuilder({ ...blankBuilder }));
-  builderDialog.addEventListener("close", () => {
+  function clearReceiptPreview() {
     receiptPreview.hidden = true;
-    receiptPreview.removeAttribute("src");
-  });
-  receiptPreview.addEventListener("error", () => { receiptPreview.hidden = true; });
+    receiptPoster.removeAttribute("src");
+    receiptPreview.replaceChildren(receiptPoster);
+  }
+  builderDialog.addEventListener("close", () => { if (!builderDialog.open) clearReceiptPreview(); });
+  receiptPoster.addEventListener("error", () => { receiptPreview.hidden = true; });
 
   function priceEntries(prices) {
     return prices.map(({ amount, value }) => {
@@ -690,7 +700,11 @@
     return true;
   }
 
-  window.VoodoSelection = { options: burgerOptions, show: showSelection, poster: burgerPoster };
+  function posterStamps(kind) {
+    return window.VoodoPreview?.stamps(kind, activeLogo, originalLogo);
+  }
+
+  window.VoodoSelection = { options: burgerOptions, show: showSelection, poster: burgerPoster, stamps: posterStamps };
 
   function updateBoxStatus(message) {
     boxStatus.textContent = message;

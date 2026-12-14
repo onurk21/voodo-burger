@@ -12,6 +12,7 @@
   <meta property="og:image" content="https://onurk21.github.io/voodo-burger/assets/ig/kibrit.webp">
   <meta property="og:image:type" content="image/webp">
   <meta property="og:image:alt" content="Voodo Burger mutfağından kibrit patatesli burger">
+  <meta name="voodo-poster-revision" content="c18e87d3e494">
   <meta name="theme-color" content="#191512">
   <meta name="voodo-logo" content="orijinal">
 
@@ -20,16 +21,17 @@
   <style>html[data-theme="night"]{background:#191512;color-scheme:dark}</style>
   <title>Voodo Burger — Tarsus</title>
   <link rel="icon" href="assets/voodo-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=a3754b589dac">
-  <link rel="stylesheet" href="experiences.css?v=6ba613daf1ce">
+  <link rel="stylesheet" href="styles.css?v=68bcd376ae0e">
+  <link rel="stylesheet" href="experiences.css?v=b4a1f58c6920">
   <link rel="stylesheet" href="atmosphere.css?v=08fea6b241af">
   <link rel="stylesheet" href="grill.css?v=e278198cd0f0">
   <link rel="stylesheet" href="phone.css?v=39c87864ab36">
-  <script type="text/plain" data-voodo-box data-box-src="assets/box/box.js?v=b0182e9ba5f1"></script>
+  <script type="text/plain" data-voodo-box data-box-src="assets/box/box.js?v=e94e3ec11c43"></script>
   <script type="text/plain" data-grill-src="grill.js?v=984fe5880108"></script>
   <script src="menu.js?v=c13ed6b1d072" defer></script>
-  <script src="main.js?v=059d319774f5" defer></script>
-  <script src="experiences.js?v=8003b3c29bb2" defer></script>
+  <script src="assets/box/preview.js?v=7a0a530229ea" defer></script>
+  <script src="main.js?v=a6a754bff732" defer></script>
+  <script src="experiences.js?v=b4382faac287" defer></script>
   <script src="atmosphere.js?v=1ae5462e15a0" defer></script>
   <script src="box-view.js?v=7070dd510b79" defer></script>
   <script src="phone.js?v=ab783012ad43" defer></script>
@@ -311,13 +313,15 @@
         <div class="receipt-paper">
           <div class="receipt-head">
             <div class="receipt-seller">
-              <img src="assets/ig/logo.jpg" width="35" height="35" alt="">
+              <img id="receipt-logo" src="assets/ig/logo.jpg" width="35" height="35" alt="">
               <div>
                 <p class="receipt-brand">VOODO BURGER</p>
                 <h3 id="receipt-title">Menü hesabı</h3>
               </div>
             </div>
-            <img class="receipt-preview" id="receipt-preview" width="90" height="68" alt="" decoding="async" hidden>
+            <span class="receipt-preview" id="receipt-preview" hidden>
+              <img width="90" height="72" alt="" decoding="async">
+            </span>
           </div>
           <ul id="receipt-lines" class="receipt-lines"></ul>
           <div class="receipt-total"><span>Toplam</span><strong id="receipt-total" role="status"></strong></div>
