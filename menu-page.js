@@ -501,6 +501,7 @@
     photo.hidden = true;
     boxStage.hidden = false;
     boxButton.hidden = true;
+    itemDialog.classList.add("is-3d");
     itemDialog.scrollTop = 0;
     boxClose.focus({ preventScroll: true });
     boxStatus.textContent = box ? "" : "Kutu yükleniyor…";
@@ -531,6 +532,7 @@
   function closeBox(focusBack) {
     if (boxStage.hidden) return;
     boxStage.hidden = true;
+    itemDialog.classList.remove("is-3d");
     photo.hidden = !current?.dish.image;
     boxButton.hidden = !current || current.categoryIndex > 2;
     if (box?.setExploded && boxLayers.getAttribute("aria-expanded") === "true") box.setExploded(false);

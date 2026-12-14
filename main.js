@@ -1005,6 +1005,7 @@
       itemPhoto.hidden = true;
       itemBoxButton.hidden = true;
     }
+    itemDialog.classList.add("is-3d");
     itemDialog.scrollTop = 0;
     syncItemLayers();
     itemBoxClose.focus({ preventScroll: true });
@@ -1014,6 +1015,7 @@
     if (itemBoxStage.hidden) return;
     scenePlaceholder.replaceWith(surpriseScene);
     itemBoxStage.hidden = true;
+    itemDialog.classList.remove("is-3d");
     itemPhoto.hidden = itemPhotoWasHidden;
     itemBoxButton.hidden = !itemBoxOption;
     if (focusBack) itemBoxButton.focus({ preventScroll: true });
