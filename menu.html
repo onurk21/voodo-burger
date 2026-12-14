@@ -11,12 +11,12 @@
   <title>Menü — Voodo Burger Tarsus</title>
   <link rel="icon" href="assets/voodo-mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=cefddc19df86">
+  <link rel="stylesheet" href="styles.css?v=b8b6ef8ad663">
   <link rel="stylesheet" href="atmosphere.css?v=9cb1d099c5bb">
-  <link rel="stylesheet" href="menu-page.css?v=327bafac7734">
+  <link rel="stylesheet" href="menu-page.css?v=71cf4d31e9b6">
   <script type="text/plain" data-box-src="assets/box/box.js?v=cd1726b56234"></script>
   <script src="menu.js?v=0e8f6dd2a216" defer></script>
-  <script src="menu-page.js?v=efd3ce2052c7" defer></script>
+  <script src="menu-page.js?v=669c4e619530" defer></script>
   <script src="atmosphere.js?v=a8d6c4516642" defer></script>
 </head>
 <body class="mp">
@@ -109,6 +109,15 @@
   <dialog class="mp-sheet" id="mp-item" aria-labelledby="mp-item-title">
     <button type="button" class="mp-sheet-close" data-close aria-label="Kapat"><svg class="icon"><use href="#i-close"></use></svg></button>
     <img class="mp-item-photo" id="mp-item-photo" alt="" width="480" height="360" hidden>
+    <div class="mp-item-box-stage" id="mp-item-box-stage" hidden>
+      <div class="surprise-visual" id="mp-box-scene">
+        <div id="mp-box-host" class="mp-box-host"></div>
+        <img class="box-fallback" src="assets/voodo-mark.svg" width="142" height="142" alt="">
+      </div>
+      <button type="button" class="item-box-back" id="mp-box-close"><svg class="icon"><use href="#i-close"></use></svg>Kutuyu kapat</button>
+      <button type="button" class="item-box-layers" id="mp-box-layers" aria-expanded="false" hidden>Katmanları ayır</button>
+      <p class="mp-box-status" id="mp-box-status" aria-live="polite"></p>
+    </div>
     <div class="mp-sheet-body">
       <p class="mp-item-category" id="mp-item-category"></p>
       <h2 id="mp-item-title"></h2>
@@ -146,20 +155,6 @@
         <button type="button" class="text-link" id="mp-cart-clear">Listeyi temizle</button>
       </div>
       <p class="sr-only" id="mp-cart-status" role="status"></p>
-    </div>
-  </dialog>
-
-  <dialog class="box-view-dialog mp-box" id="mp-box" aria-labelledby="mp-box-title">
-    <header class="box-view-header"><h2 id="mp-box-title">Kutuda gör</h2><button type="button" class="box-view-button" data-close aria-label="Kutuyu kapat">✕</button></header>
-    <div class="box-view-stage">
-      <div class="surprise-visual" id="mp-box-scene">
-        <div id="mp-box-host" class="mp-box-host"></div>
-        <img class="box-fallback" src="assets/voodo-mark.svg" width="142" height="142" alt="">
-      </div>
-    </div>
-    <div class="box-view-controls">
-      <div class="box-view-action-row"><button type="button" class="box-view-button" id="mp-box-layers" aria-expanded="false" hidden>Katmanları ayır</button></div>
-      <div class="box-view-status" id="mp-box-status" aria-live="polite"></div>
     </div>
   </dialog>
 
