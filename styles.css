@@ -513,3 +513,10 @@ html[data-theme="night"] .item-box-stage { background: #342219; }
 .item-dialog.is-3d::backdrop { background: #120b09f5; backdrop-filter: none; }
 .item-dialog.is-3d .dialog-close { display: none; }
 .item-box-back .icon { width: 20px; height: 20px; }
+/* Ürün penceresinde kutuyu dört yöne çekmek yalnız kutuyu döndürür; pencere kaymaz (Android'de kayma sırasında WebGL izi oluşuyordu). */
+#item-box-slot #voodo-box, #item-box-slot canvas, .item-box-stage { touch-action: none !important; }
+.item-dialog.is-3d { overscroll-behavior: contain; }
+/* Pencere açıkken arkadaki sayfa kaymasın; kaydırma pencereden sayfaya taşmasın. */
+html:has(dialog[open]) { overflow: hidden; }
+dialog { overscroll-behavior: contain; }
+@media (max-width: 370px) { .menu-band { margin-inline: -16px; } .menu-tabs { margin-inline: -12px; } }
