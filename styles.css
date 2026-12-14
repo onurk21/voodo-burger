@@ -504,8 +504,12 @@ html[data-theme="night"] .item-box-stage { background: #342219; }
 .item-box-stage[hidden] { display: none; }
 .item-box-slot .surprise-visual { width: 100%; max-width: none; margin: 0; aspect-ratio: 5 / 4; }
 .item-box-back, .item-box-layers { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 800; font-size: 14px; }
-.item-box-back { top: 10px; left: 10px; padding-left: 10px; }
+.item-box-back { top: 12px; right: 12px; justify-content: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
 .item-box-back .icon { width: 18px; height: 18px; }
 .item-box-layers { bottom: 10px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 .item-box-layers[hidden] { display: none; }
 .item-dialog .dialog-close { z-index: 4; }
+/* 3 boyutlu görünüm açıkken: arka sayfa görünmesin, tek kapatma düğmesi (ürün penceresine döner). */
+.item-dialog.is-3d::backdrop { background: #120b09f5; backdrop-filter: none; }
+.item-dialog.is-3d .dialog-close { display: none; }
+.item-box-back .icon { width: 20px; height: 20px; }
