@@ -40,10 +40,13 @@ jobs:
 
       - name: Eski ve yeni sürümü sun
         run: |
-          nohup python3 new/.github/ios-test/server.py old 8001 out/eski-sonuc.json > /dev/null 2>&1 &
-          nohup python3 new/.github/ios-test/server.py new 8002 out/yeni-sonuc.json > /dev/null 2>&1 &
-          sleep 2
-          curl -sf http://127.0.0.1:8001/ > /dev/null && curl -sf http://127.0.0.1:8002/ > /dev/null
+          nohup python3 new/.github/ios-test/server.py old 8001 out/eski-sonuc.json > out/sunucu-eski.log 2>&1 &
+          nohup python3 new/.github/ios-test/server.py new 8002 out/yeni-sonuc.json > out/sunucu-yeni.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -s -o /dev/null http://127.0.0.1:8001/ && curl -s -o /dev/null http://127.0.0.1:8002/ && exit 0
+            sleep 1
+          done
+          cat out/sunucu-*.log; exit 1
 
       - name: Banner videosu (eski = main, yeni = bu dal)
         run: |
