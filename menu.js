@@ -46,11 +46,16 @@
     "Fuse Tea Mango": "assets/menu/fuse-tea-mango.webp"
   };
 
+  // İşletmenin QR menüsünde en çok görüntülenen beş ürün (14.12.2026 itibarıyla).
+  const popular = new Set(["Chicken Burger", "Voodo Burger", "Classic Burger", "Crispy Matchs Burger", "Chicken Crispy Matchs"]);
+  // Açıklamasında jalapeño, acı sos ya da peri peri geçen ürünler.
+  const spicy = new Set(["Mexico Burger", "Chicken Mexico Burger", "Steak Mexico Burger", "Tavuklu Kremalı Mexico Makarna"]);
+
   function dish(name, price, description = "", amount = "", details = description) {
     const prices = Array.isArray(price)
       ? price.map(([size, value]) => ({ amount: size, value }))
       : [{ amount, value: price }];
-    return { name, description, details, prices, image: photos[name] || "" };
+    return { name, description, details, prices, image: photos[name] || "", popular: popular.has(name), spicy: spicy.has(name) };
   }
 
   const voodoDetails = "Kibrit patates ve granül soğan. Mozzarella, cheddar peyniri ve cheddar sos, hardal, BBQ ve sweet chili sosla tamamlanıyor.";

@@ -107,7 +107,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px s
 .paint-swipe { position: absolute; inset: -4% auto auto 49%; width: 121%; max-width: none; height: 107%; object-fit: fill; transform: translateX(-50%) rotate(-4deg); pointer-events: none; }
 .hero-photo-wrap { position: absolute; backface-visibility: hidden; inset: 51% auto auto 51%; width: 111%; transform: translate(calc(-50% + var(--mx, 0px)), calc(-50% + var(--my, 0px))) rotate(-7deg); transition: transform .26s ease-out; pointer-events: none; }
 .hero-art[data-kind="chicken"] .hero-photo-wrap { width: 119%; }
-.hero-photo { width: 100%; height: auto; animation: hover-burger 7s ease-in-out infinite; user-select: none; }
+.hero-photo { width: 100%; height: auto; animation: hover-burger 7s ease-in-out infinite; user-select: none; will-change: transform; backface-visibility: hidden; }
 .hero-art[data-kind="chicken"] .hero-photo { filter: brightness(.94) sepia(.04); }
 .burger-shadow { position: absolute; left: 49%; bottom: 3.5%; width: 59%; height: 10%; border-radius: 50%; filter: blur(15px); background: #61330b88; transform: translateX(-50%) rotate(-5deg); }
 .hero-note { position: absolute; top: 7%; right: 7%; width: max-content; font: 700 clamp(24px, 3.1vw, 45px)/.89 var(--script-font); color: var(--ink); transform: rotate(6deg); pointer-events: none; }
@@ -123,10 +123,9 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px s
 .hero-progress { display: block; width: 59px; height: 2px; background: #7a594747; border-radius: 20px; overflow: hidden; }
 .hero-progress span { display: block; width: 100%; height: 100%; background: var(--ink); border-radius: inherit; transform: scaleX(.33333); transform-origin: left; transition: transform .36s ease; }
 @keyframes hover-burger { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -6px, 0); } }
-/* Dokunmatik ekranda burger sabit durur: döndürülmüş büyük görselin sürekli yeniden çizilmesi iPhone'da titremeye yol açıyordu. */
+/* Fare yoksa kaydırma geçişine gerek yok; süzülme kendi katmanında oynar. */
 @media (hover: none), (pointer: coarse) {
   .hero-photo-wrap { transition: none; }
-  .hero-photo { animation: none; }
 }
 
 .menu-ribbon { position: relative; isolation: isolate; z-index: 1; height: auto; margin: 3px -1% 0; padding: 14px 0 17px; overflow: hidden; transform: rotate(-1.8deg); border-block: 1.5px solid var(--ink); background: var(--red); color: var(--paper); }

@@ -25,7 +25,29 @@
   let heroVisible = false;
   const hero = document.querySelector(".hero");
   const art = document.querySelector(".hero-art");
-  if (art) art.insertAdjacentHTML("afterbegin", `<svg class="ember-scene" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="steam-fade" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#ffe1bd" stop-opacity=".64"/><stop offset=".56" stop-color="#ffd0a3" stop-opacity=".28"/><stop offset="1" stop-color="#ffd0a3" stop-opacity="0"/></linearGradient></defs><g class="steam steam-one"><path d="M230 286 C208 255 260 236 239 204 C219 175 253 157 242 126 C232 103 243 84 251 66"/></g><g class="steam steam-two"><path d="M315 285 C333 255 292 236 313 209 C337 179 295 157 309 132 C320 109 316 88 300 68"/></g><g class="steam steam-three"><path d="M381 289 C364 259 400 239 383 214 C366 190 395 172 389 150 C386 135 391 118 400 105"/></g><g class="spark spark-a"><circle cx="98" cy="210" r="2.5"/></g><g class="spark spark-b"><circle cx="170" cy="137" r="1.8"/></g><g class="spark spark-c"><circle cx="470" cy="183" r="2.6"/></g><g class="spark spark-d"><circle cx="520" cy="110" r="1.7"/></g><g class="spark spark-e"><circle cx="414" cy="78" r="2"/></g><g class="spark spark-f"><circle cx="135" cy="67" r="1.7"/></g><g class="spark spark-g"><circle cx="493" cy="256" r="2"/></g><g class="spark spark-h"><circle cx="71" cy="265" r="1.9"/></g></svg>`);
+  // Her duman ve kıvılcım ayrı bir katmandır; içerikleri sabit kalır, yalnız transform/opacity oynar.
+  // Böylece tarayıcı kareleri yeniden çizmez, ekran kartı birleştirir (iOS Safari'deki titremenin çözümü).
+  const steams = [
+    ["steam-one", "M230 286 C208 255 260 236 239 204 C219 175 253 157 242 126 C232 103 243 84 251 66", 3],
+    ["steam-two", "M315 285 C333 255 292 236 313 209 C337 179 295 157 309 132 C320 109 316 88 300 68", 2],
+    ["steam-three", "M381 289 C364 259 400 239 383 214 C366 190 395 172 389 150 C386 135 391 118 400 105", 2.4]
+  ];
+  const sparks = [["a", 98, 210, 2.5], ["b", 170, 137, 1.8], ["c", 470, 183, 2.6], ["d", 520, 110, 1.7],
+    ["e", 414, 78, 2], ["f", 135, 67, 1.7], ["g", 493, 256, 2], ["h", 71, 265, 1.9]];
+  function sceneMarkup() {
+    const steamHtml = steams.map(([name, path, width], i) => {
+      const numbers = path.match(/[\d.]+/g).map(Number);
+      const xs = numbers.filter((_, j) => j % 2 === 0), ys = numbers.filter((_, j) => j % 2 === 1);
+      const pad = 4, x = Math.min(...xs) - pad, y = Math.min(...ys) - pad;
+      const w = Math.max(...xs) + pad - x, h = Math.max(...ys) + pad - y;
+      const id = "steam-fade-" + (i + 1);
+      return `<div class="steam ${name}" style="left:${x / 6}%;top:${y / 3}%;width:${w / 6}%;height:${h / 3}%"><svg viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y + h}" x2="0" y2="${y}"><stop stop-color="#ffe1bd" stop-opacity=".64"/><stop offset=".56" stop-color="#ffd0a3" stop-opacity=".28"/><stop offset="1" stop-color="#ffd0a3" stop-opacity="0"/></linearGradient></defs><path d="${path}" stroke="url(#${id})" stroke-width="${width}"/></svg></div>`;
+    }).join("");
+    const sparkHtml = sparks.map(([name, cx, cy, r]) =>
+      `<span class="spark spark-${name}" style="left:${(cx - r) / 6}%;top:${(cy - r) / 3}%;width:${(2 * r) / 6}%"></span>`).join("");
+    return `<div class="ember-scene" aria-hidden="true">${steamHtml}${sparkHtml}</div>`;
+  }
+  if (art) art.insertAdjacentHTML("afterbegin", sceneMarkup());
   function setActive() { root.classList.toggle("atmosphere-active", root.dataset.theme === "night" && heroVisible && !document.hidden); }
   if (hero && "IntersectionObserver" in window) {
     new IntersectionObserver(entries => { heroVisible = entries[0].isIntersecting; setActive(); }).observe(hero);

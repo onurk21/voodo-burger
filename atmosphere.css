@@ -12,25 +12,24 @@
 :root[data-theme="night"] .hero-description{color:#dfcbb7}
 :root[data-theme="night"] .paint-swipe{opacity:.16}
 :root[data-theme="night"] .hero-art::before{content:"";position:absolute;inset:8% -4% 3%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse,#dc552588 0%,#a5362548 43%,transparent 72%);pointer-events:none}
-.ember-scene{display:none;position:absolute;z-index:0;left:0;top:0;width:100%;height:60%;overflow:visible;pointer-events:none}
+.ember-scene{display:none;position:absolute;z-index:0;left:0;top:0;width:100%;height:60%;pointer-events:none}
 :root[data-theme="night"] .ember-scene{display:block}
-.steam{opacity:.55;transform-box:fill-box;transform-origin:center}.steam path{fill:none;stroke:url(#steam-fade);stroke-width:3;stroke-linecap:round}
-.steam-two path{stroke-width:2}.steam-three path{stroke-width:2.4}
-.spark{fill:#ff9954;opacity:.75;transform-box:fill-box;transform-origin:center}.spark-b,.spark-e,.spark-h{fill:#ffd17d}.spark-c,.spark-g{fill:#ff6548}
-/* Duman ve kıvılcımlar yalnız fareli cihazlarda oynar: iOS Safari bu SVG animasyonlarını her karede yeniden çizip üstteki burger katmanını titretiyordu. */
-@media (hover:hover) and (pointer:fine){
+/* Her parça ayrı katman: içerik sabit, yalnız transform ve opacity oynar; iOS Safari kareleri yeniden çizmez. */
+.steam,.spark{position:absolute;display:block;transform-origin:center;backface-visibility:hidden}
+.steam{opacity:.55}.steam svg{display:block;width:100%;height:100%;overflow:visible}.steam path{fill:none;stroke-linecap:round}
+.spark{aspect-ratio:1;border-radius:50%;background:#ff9954;opacity:.75}.spark-b,.spark-e,.spark-h{background:#ffd17d}.spark-c,.spark-g{background:#ff6548}
+:root[data-theme="night"].atmosphere-active .steam,:root[data-theme="night"].atmosphere-active .spark{will-change:transform,opacity}
 :root[data-theme="night"].atmosphere-active .steam-one{animation:steam-left 7.2s ease-in-out infinite alternate}
 :root[data-theme="night"].atmosphere-active .steam-two{animation:steam-right 9.1s ease-in-out -2s infinite alternate}
 :root[data-theme="night"].atmosphere-active .steam-three{animation:steam-left 8.3s ease-in-out -4s infinite alternate}
 :root[data-theme="night"].atmosphere-active .spark-a,:root[data-theme="night"].atmosphere-active .spark-d,:root[data-theme="night"].atmosphere-active .spark-g{animation:ember-left 5.7s ease-in-out -1s infinite}
 :root[data-theme="night"].atmosphere-active .spark-b,:root[data-theme="night"].atmosphere-active .spark-e,:root[data-theme="night"].atmosphere-active .spark-h{animation:ember-right 7.1s ease-in-out -3s infinite}
 :root[data-theme="night"].atmosphere-active .spark-c,:root[data-theme="night"].atmosphere-active .spark-f{animation:ember-left 8.2s ease-in-out -5s infinite}
-}
 :root[data-theme="night"] .hero-heading{filter:drop-shadow(0 0 9px #db422b55)}
-@keyframes steam-left{from{transform:translate(0,8px) scaleX(.9);opacity:.32}to{transform:translate(-9px,-12px) scaleX(1.08);opacity:.75}}
-@keyframes steam-right{from{transform:translate(0,7px) scaleX(1);opacity:.3}to{transform:translate(10px,-15px) scaleX(.85);opacity:.68}}
-@keyframes ember-left{0%{transform:translate(0,7px);opacity:0}30%{opacity:.9}100%{transform:translate(-9px,-25px);opacity:0}}
-@keyframes ember-right{0%{transform:translate(0,5px);opacity:0}35%{opacity:.85}100%{transform:translate(12px,-31px);opacity:0}}
+@keyframes steam-left{from{transform:translate3d(0,8px,0) scaleX(.9);opacity:.32}to{transform:translate3d(-9px,-12px,0) scaleX(1.08);opacity:.75}}
+@keyframes steam-right{from{transform:translate3d(0,7px,0) scaleX(1);opacity:.3}to{transform:translate3d(10px,-15px,0) scaleX(.85);opacity:.68}}
+@keyframes ember-left{0%{transform:translate3d(0,7px,0);opacity:0}30%{opacity:.9}100%{transform:translate3d(-9px,-25px,0);opacity:0}}
+@keyframes ember-right{0%{transform:translate3d(0,5px,0);opacity:0}35%{opacity:.85}100%{transform:translate3d(12px,-31px,0);opacity:0}}
 :root[data-theme="night"] .hero-photo-wrap,:root[data-theme="night"] .hero-note,:root[data-theme="night"] .hero-stamp,:root[data-theme="night"] .hero-spark{z-index:1}
 :root[data-theme="night"] .brand-logo{mix-blend-mode:normal;background:#fff3dd}
 :root[data-theme="night"] .menu-ribbon{background:#a62c20;color:#fff0d7;border-color:#a74b39}
