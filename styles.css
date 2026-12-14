@@ -497,3 +497,15 @@ html[data-theme="night"] .box-view-stage{background:#342219}
 
 .photo-credit { margin: 6px 0 0; color: var(--soft-ink); font-size: 11px; line-height: 1.3; }
 .photo-credit[hidden] { display: none; }
+
+/* Ürün penceresinde 3B kutu: fotoğrafın yerine geçer. */
+.item-box-stage { position: relative; margin: calc(-1 * clamp(24px, 5vw, 43px)) calc(-1 * clamp(24px, 5vw, 43px)) 6px; border-bottom: 1.5px solid var(--ink); background: var(--yellow); touch-action: none; }
+html[data-theme="night"] .item-box-stage { background: #342219; }
+.item-box-stage[hidden] { display: none; }
+.item-box-slot .surprise-visual { width: 100%; max-width: none; margin: 0; aspect-ratio: 5 / 4; }
+.item-box-back, .item-box-layers { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 800; font-size: 14px; }
+.item-box-back { top: 10px; left: 10px; padding-left: 10px; }
+.item-box-back .icon { width: 18px; height: 18px; }
+.item-box-layers { bottom: 10px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.item-box-layers[hidden] { display: none; }
+.item-dialog .dialog-close { z-index: 4; }

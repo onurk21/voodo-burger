@@ -973,14 +973,54 @@
     item?.focus({ preventScroll: true });
     item?.click();
   });
-  byId("item-dialog-box").addEventListener("click", () => {
-    const option = itemBoxOption;
-    if (!option) return;
-    itemDialog.close();
-    // Kutu bulunduğun yerde, tam ekran incelemede açılır; sayfa kaymaz.
+  // Kutuda gör: 3B kutu ürün penceresinin içinde, fotoğrafın yerinde açılır; Kutuyu kapat aynı pencereye döner.
+  const itemBoxStage = byId("item-box-stage");
+  const itemBoxSlot = byId("item-box-slot");
+  const itemBoxClose = byId("item-box-close");
+  const itemBoxLayers = byId("item-box-layers");
+  const itemBoxButton = byId("item-dialog-box");
+  const surpriseScene = document.querySelector("#surpriz .surprise-visual");
+  const scenePlaceholder = document.createElement("div");
+  scenePlaceholder.className = "box-view-placeholder";
+  scenePlaceholder.setAttribute("aria-hidden", "true");
+  let itemPhotoWasHidden = true;
+
+  function syncItemLayers() {
+    itemBoxLayers.hidden = surpriseLayers.hidden;
+    itemBoxLayers.textContent = surpriseLayers.querySelector("span")?.textContent || "Katmanları ayır";
+    itemBoxLayers.setAttribute("aria-expanded", surpriseLayers.getAttribute("aria-expanded") || "false");
+  }
+  new MutationObserver(syncItemLayers).observe(surpriseLayers, { attributes: true, subtree: true, characterData: true, childList: true });
+
+  function openItemBox(option) {
+    if (!surpriseScene) return;
     revealBurger(option);
-    if (!window.VoodoBoxView?.open()) showSelection(option.kind);
-  });
+    if (itemBoxStage.hidden) {
+      itemPhotoWasHidden = itemPhoto.hidden;
+      surpriseScene.replaceWith(scenePlaceholder);
+      itemBoxSlot.append(surpriseScene);
+      itemBoxStage.hidden = false;
+      itemPhoto.hidden = true;
+      itemBoxButton.hidden = true;
+    }
+    itemDialog.scrollTop = 0;
+    syncItemLayers();
+    itemBoxClose.focus({ preventScroll: true });
+  }
+
+  function closeItemBox(focusBack) {
+    if (itemBoxStage.hidden) return;
+    scenePlaceholder.replaceWith(surpriseScene);
+    itemBoxStage.hidden = true;
+    itemPhoto.hidden = itemPhotoWasHidden;
+    itemBoxButton.hidden = !itemBoxOption;
+    if (focusBack) itemBoxButton.focus({ preventScroll: true });
+  }
+
+  itemBoxButton.addEventListener("click", () => { if (itemBoxOption) openItemBox(itemBoxOption); });
+  itemBoxClose.addEventListener("click", () => closeItemBox(true));
+  itemBoxLayers.addEventListener("click", () => { surpriseLayers.click(); syncItemLayers(); });
+  itemDialog.addEventListener("close", () => closeItemBox(false));
 
   function showSelection(kind, { celebrate = false } = {}) {
     const option = burgerOptions.find((burger) => burger.kind === kind);

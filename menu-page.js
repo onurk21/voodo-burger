@@ -456,7 +456,8 @@
   });
 
   // ---- 3B kutu: ana sayfadaki kutu betiği yalnız istenince yüklenir ----
-  const boxDialog = byId("mp-box");
+  const boxStage = byId("mp-item-box-stage");
+  const boxClose = byId("mp-box-close");
   const boxHost = byId("mp-box-host");
   const boxScene = byId("mp-box-scene");
   const boxStatus = byId("mp-box-status");
@@ -495,10 +496,13 @@
   async function openBox(entry) {
     const kind = boxKind(entry);
     if (!kind) return;
-    itemDialog.close();
-    byId("mp-box-title").textContent = entry.dish.name;
+    // Kutu ürün penceresinin içinde, fotoğrafın yerinde açılır.
     setLayers(false);
-    boxDialog.showModal();
+    photo.hidden = true;
+    boxStage.hidden = false;
+    boxButton.hidden = true;
+    itemDialog.scrollTop = 0;
+    boxClose.focus({ preventScroll: true });
     boxStatus.textContent = box ? "" : "Kutu yükleniyor…";
     try {
       await loadBox();
@@ -508,8 +512,10 @@
         boxScene.setAttribute("data-mounted", "");
       }
       boxLayers.hidden = !box.setExploded;
+      if (current !== entry || boxStage.hidden) return;
+      box.reset?.();
       box.reveal(kind);
-      boxStatus.textContent = "Kutuyu sürükleyerek döndürebilirsin.";
+      boxStatus.textContent = "Sürükleyerek döndür";
     } catch {
       boxStatus.textContent = "Kutu yüklenemedi. İnternet bağlantını kontrol edip yeniden dene.";
     }
@@ -522,7 +528,16 @@
     box.setExploded(exploded);
     setLayers(exploded);
   });
-  boxDialog.addEventListener("close", () => { box?.reset?.(); });
+  function closeBox(focusBack) {
+    if (boxStage.hidden) return;
+    boxStage.hidden = true;
+    photo.hidden = !current?.dish.image;
+    boxButton.hidden = !current || current.categoryIndex > 2;
+    if (box?.setExploded && boxLayers.getAttribute("aria-expanded") === "true") box.setExploded(false);
+    if (focusBack) boxButton.focus({ preventScroll: true });
+  }
+  boxClose.addEventListener("click", () => closeBox(true));
+  itemDialog.addEventListener("close", () => closeBox(false));
 
   // ---- Pencere kapatma ----
   document.querySelectorAll("dialog").forEach((dialog) => {
