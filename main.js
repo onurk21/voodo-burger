@@ -609,17 +609,17 @@
   const boxSource = document.querySelector("script[data-voodo-box]")?.dataset.boxSrc;
   let boxLoading = false;
   let suggestedBurger;
-  let withSuggestionEffect = false;
+  let revealEffect;
 
   function recommendBurger() {
     const options = burgerOptions.filter((option) => option !== suggestedBurger);
     const choice = options[Math.floor(Math.random() * options.length)];
-    if (choice) revealBurger(choice, true);
+    if (choice) revealBurger(choice, { suggestion: true });
   }
 
-  function revealBurger(option, suggestion = false) {
+  function revealBurger(option, effect) {
     suggestedBurger = option;
-    withSuggestionEffect = suggestion;
+    revealEffect = effect;
     byId("surprise-choice").textContent = option.dish.name;
     byId("surprise-detail").textContent = option.dish.description;
     surpriseResult.hidden = false;
@@ -631,8 +631,7 @@
   }
 
   function showInBox() {
-    if (withSuggestionEffect) box.reveal(suggestedBurger.kind, { suggestion: true });
-    else box.reveal(suggestedBurger.kind);
+    box.reveal(suggestedBurger.kind, revealEffect);
   }
 
   function updateLayerControl(exploded) {
@@ -681,10 +680,10 @@
     showSelection(itemBoxOption.kind);
   });
 
-  function showSelection(kind) {
+  function showSelection(kind, { celebrate = false } = {}) {
     const option = burgerOptions.find((burger) => burger.kind === kind);
     if (!option) return false;
-    revealBurger(option);
+    revealBurger(option, celebrate ? { celebrate: true } : undefined);
     location.hash = "surpriz";
     surpriseResult.focus({ preventScroll: true });
     byId("surpriz").scrollIntoView();

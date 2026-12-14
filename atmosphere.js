@@ -15,9 +15,9 @@
     if (themeColor) themeColor.content = night ? "#191512" : "#fff3dd";
   }
   if (button) button.addEventListener("click", () => {
-    const night = root.dataset.theme !== "night";
-    if (night) root.dataset.theme = "night"; else delete root.dataset.theme;
-    try { if (night) localStorage.setItem("voodo-theme", "night"); else localStorage.removeItem("voodo-theme"); } catch (_) {}
+    const theme = root.dataset.theme === "night" ? "day" : "night";
+    root.dataset.theme = theme;
+    try { localStorage.setItem("voodo-theme", theme); } catch (_) {}
     updateButton();
     setActive();
   });

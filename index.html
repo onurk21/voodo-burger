@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-theme="night">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,21 +12,27 @@
   <meta property="og:image" content="https://onurk21.github.io/voodo-burger/assets/ig/kibrit.webp">
   <meta property="og:image:type" content="image/webp">
   <meta property="og:image:alt" content="Voodo Burger mutfağından kibrit patatesli burger">
-  <meta name="theme-color" content="#fff3dd">
+  <meta name="theme-color" content="#191512">
   <meta name="voodo-logo" content="orijinal">
 
   <meta name="description" content="Tarsus'ta Voodo Burger. Kibrit patatesli imza burgerler, çıtır tavuk, makarnalar ve daha fazlası.">
-  <script>try { if (localStorage.getItem('voodo-theme') === 'night') document.documentElement.dataset.theme = 'night'; } catch {}</script>
+  <script>try { if (localStorage.getItem('voodo-theme') === 'day') { document.documentElement.dataset.theme = 'day'; document.querySelector('meta[name="theme-color"]').content = '#fff3dd'; } } catch {}</script>
+  <style>html[data-theme="night"]{background:#191512;color-scheme:dark}</style>
   <title>Voodo Burger — Tarsus</title>
   <link rel="icon" href="assets/voodo-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=83efa7e95eea">
-  <link rel="stylesheet" href="experiences.css?v=a6434a0179c5">
+  <link rel="stylesheet" href="styles.css?v=a3754b589dac">
+  <link rel="stylesheet" href="experiences.css?v=6ba613daf1ce">
   <link rel="stylesheet" href="atmosphere.css?v=08fea6b241af">
-  <script type="text/plain" data-voodo-box data-box-src="assets/box/box.js?v=13d129bb6e70"></script>
+  <link rel="stylesheet" href="grill.css?v=e278198cd0f0">
+  <link rel="stylesheet" href="phone.css?v=39c87864ab36">
+  <script type="text/plain" data-voodo-box data-box-src="assets/box/box.js?v=b0182e9ba5f1"></script>
+  <script type="text/plain" data-grill-src="grill.js?v=984fe5880108"></script>
   <script src="menu.js?v=c13ed6b1d072" defer></script>
-  <script src="main.js?v=1f182df77304" defer></script>
-  <script src="experiences.js?v=f6f48bcd8230" defer></script>
-  <script src="atmosphere.js?v=bbceae97039c" defer></script>
+  <script src="main.js?v=059d319774f5" defer></script>
+  <script src="experiences.js?v=8003b3c29bb2" defer></script>
+  <script src="atmosphere.js?v=1ae5462e15a0" defer></script>
+  <script src="box-view.js?v=7070dd510b79" defer></script>
+  <script src="phone.js?v=ab783012ad43" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -86,7 +92,7 @@
         <a href="#iletisim">İletişim</a>
       </nav>
       <div class="header-actions">
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Gece modu" aria-pressed="false"></button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Gündüz moduna geç" aria-pressed="true"></button>
         <a class="instagram-link" href="https://www.instagram.com/voodoburger/" target="_blank" rel="noopener noreferrer" aria-label="Instagram'da Voodo Burger">
           <svg class="icon"><use href="#i-instagram"></use></svg>
         </a>

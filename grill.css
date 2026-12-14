@@ -1,0 +1,84 @@
+dialog.vx-grill-running {
+  --vx-grill-size: min(720px, calc(100vw - 16px), calc(100dvh - 18px));
+  position: fixed;
+  inset: 0;
+  width: var(--vx-grill-size);
+  height: var(--vx-grill-size);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+  border: 1px solid #452213;
+  background: #0b0705;
+  box-shadow: 0 14px 60px #000b;
+}
+
+dialog.vx-grill-running::backdrop { background: #090604e8; }
+dialog.vx-grill-running > :not(.vx-grill-scene) { visibility: hidden; }
+
+.vx-grill-scene {
+  position: absolute;
+  isolation: isolate;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0705;
+  animation: vx-grill-light 2000ms both;
+}
+
+.vx-grill-frame {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 60%;
+  animation: vx-grill-push 2000ms ease-out both;
+}
+
+.vx-grill-frame > img, .vx-grill-frame > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vx-grill-frame > img { object-fit: cover; }
+.vx-grill-frame > canvas { mix-blend-mode: screen; }
+.vx-grill-frame > canvas[hidden] { display: none; }
+
+.vx-grill-skip {
+  position: absolute;
+  z-index: 2;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 54px;
+  padding: 8px 14px;
+  border: 1px solid #fff0da88;
+  border-radius: 2px;
+  color: #fff0da;
+  background: #1c100cbd;
+  font: 800 13px/1.2 var(--body-font, 'DM Sans', sans-serif);
+  letter-spacing: .035em;
+}
+
+.vx-grill-skip:hover { color: #29170e; background: #fff0da; }
+.vx-grill-skip:focus-visible { outline: 2px solid #ffba67; outline-offset: 3px; }
+
+@keyframes vx-grill-push {
+  from { transform: scale(1); }
+  to { transform: scale(1.055); }
+}
+
+@keyframes vx-grill-light {
+  0% { opacity: .30; }
+  9%, 91% { opacity: 1; }
+  100% { opacity: .42; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-grill-scene, .vx-grill-frame { animation: none; }
+}

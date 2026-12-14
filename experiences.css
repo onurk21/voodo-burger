@@ -263,6 +263,7 @@ html[data-theme="night"] :is(#battle-entry, #kitchen-stories, .vx-battle-dialog,
 .vx-story-tile {
   display: flex;
   flex: 0 0 clamp(77px, 14.4vw, 131px);
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   gap: 8px;
@@ -274,10 +275,14 @@ html[data-theme="night"] :is(#battle-entry, #kitchen-stories, .vx-battle-dialog,
 }
 .vx-story-ring {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   flex: none;
   position: relative;
   width: 100%;
+  min-width: 0;
   aspect-ratio: 1;
+  overflow: hidden;
   padding: 3px;
   border: 1px solid var(--vx-accent);
   border-radius: 50%;
@@ -287,6 +292,8 @@ html[data-theme="night"] :is(#battle-entry, #kitchen-stories, .vx-battle-dialog,
 }
 .vx-story-ring img {
   display: block;
+  min-width: 0;
+  min-height: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -294,7 +301,7 @@ html[data-theme="night"] :is(#battle-entry, #kitchen-stories, .vx-battle-dialog,
   background: radial-gradient(circle at 63% 33%, #f9b56c 0, #773425 73%, #3a2119 100%);
 }
 .vx-story-tile:hover .vx-story-ring { transform: translateY(-2px); box-shadow: 0 0 0 3px var(--vx-amber) inset; }
-.vx-story-label { font-weight: 800; font-size: clamp(11px, 1.4vw, 14px); line-height: 1.2; }
+.vx-story-label { width: 100%; min-width: 0; overflow-wrap: anywhere; font-weight: 800; font-size: clamp(11px, 1.4vw, 14px); line-height: 1.2; }
 
 .vx-story-dialog {
   position: fixed;
@@ -355,6 +362,7 @@ html[data-theme="night"] :is(#battle-entry, #kitchen-stories, .vx-battle-dialog,
 .vx-story-stage { touch-action: pan-y; }
 .vx-story-photo { display: grid; place-items: center; background: radial-gradient(ellipse at 60% 45%, #693323, #231610 85%); }
 .vx-story-photo img { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; user-select: none; }
+.vx-story-photo[data-story-location="true"] img { position: absolute; top: max(90px, calc(env(safe-area-inset-top) + 80px)); bottom: max(140px, calc(env(safe-area-inset-bottom) + 130px)); height: calc(100% - max(90px, calc(env(safe-area-inset-top) + 80px)) - max(140px, calc(env(safe-area-inset-bottom) + 130px))); object-fit: contain; object-position: center !important; }
 .vx-story-prev, .vx-story-next { position: absolute; z-index: 1; top: 49%; transform: translateY(-50%); }
 .vx-story-prev { left: 10px; }
 .vx-story-next { right: 10px; }
@@ -380,6 +388,7 @@ html[data-theme="night"] :is(#battle-entry, #kitchen-stories, .vx-battle-dialog,
 .vx-story-caption p { max-width: 28ch; margin-top: 8px; font-size: 15px; line-height: 1.4; }
 
 @media (max-width: 520px) {
+  .vx-story-photo:not([data-story-location="true"]) img { object-fit: cover; }
   .vx-battle-dialog { width: calc(100% - 15px); max-height: calc(100dvh - 16px); scrollbar-gutter: auto; box-shadow: 4px 5px 0 #26140eb3; }
   .vx-battle-header { gap: 8px; padding: 12px 10px 11px; }
   .vx-battle-header h2 { font-size: clamp(29px, 7.7vw, 39px); }

@@ -15,7 +15,7 @@
   const stories = [
     { title: 'Izgaradan', photo: 'assets/ig/izgara.webp', spot: '50% 55%', alt: 'Izgarada kızarmış köfte, burgerin üzerine yerleştiriliyor.', copy: 'Bizim mutfakta en sevdiğimiz ses ızgaradan geliyor.' },
     { title: 'Kibrit patates', photo: 'assets/ig/kibrit.webp', spot: '50% 57%', alt: 'Üst ekmeği kaldırılmış burgerde ince kızarmış patatesler.', copy: 'Kibrit patatesi sevenler burada mı?' },
-    { title: 'Sos sırası', photo: 'assets/ig/sos.webp', spot: '48% 51%', alt: 'Kırmızı fonda burgerin yanında bir şişeden sos dökülüyor.', copy: 'Sosu içine mi, yanına mı?' },
+    { title: 'Sos sırası', photo: 'assets/ig/sos.webp', spot: '71% 50%', alt: 'Kırmızı fonda burgerin yanında bir şişeden sos dökülüyor.', copy: 'Sosu içine mi, yanına mı?' },
     { title: 'Çıtır tavuk', photo: 'assets/ig/tavuk.webp', spot: '50% 65%', alt: 'Susamlı ekmekte çıtır tavuk burger ve arkasında patates.', copy: 'Bugün biz çıtır tavuktan yanayız.' },
     { title: 'Tarsus’ta Voodo', photo: 'assets/ig/tarsus.jpg', spot: '50% 48%', alt: 'Voodo Burger’in Tarsus’taki tabelası ve dışarıdaki masaları.', copy: 'Kırklarsırtı’nda soframız hazır.' }
   ];
@@ -119,10 +119,56 @@
     const tip = dialog.querySelector('[data-battle-tip]');
     const status = dialog.querySelector('[data-battle-status]');
     const close = dialog.querySelector('.vx-close');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const grillPhotos = {
+      beef: 'assets/grill/ocak.webp',
+      chicken: 'assets/grill/ekmek.webp',
+      steak: 'assets/grill/antrikot.webp'
+    };
+    const grillSource = document.querySelector('script[data-grill-src]')?.dataset.grillSrc;
     let deck = [];
     let game;
     let lockedUntil = 0;
     let pendingWinner;
+    let grillScript;
+    const grillPreparations = new Map();
+    let preparedGrill;
+    let preparedPhoto;
+    let preparationVersion = 0;
+    let grillRun;
+    let grillWait;
+
+    function prepareGrill(src) {
+      if (reduced.matches || preparedPhoto === src || grillPreparations.has(src)) return;
+      const version = ++preparationVersion;
+      preparedGrill = preparedPhoto = undefined;
+      const imagePreload = document.createElement('link');
+      imagePreload.rel = 'preload';
+      imagePreload.as = 'image';
+      imagePreload.href = src;
+      document.head.append(imagePreload);
+      grillScript ??= window.VoodoGrill ? Promise.resolve(window.VoodoGrill) : new Promise((resolve) => {
+        if (!grillSource) return resolve(null);
+        const script = document.createElement('script');
+        script.src = grillSource;
+        script.async = true;
+        script.fetchPriority = 'low';
+        script.addEventListener('load', () => resolve(window.VoodoGrill), { once: true });
+        script.addEventListener('error', () => resolve(null), { once: true });
+        document.head.append(script);
+      });
+      const preparation = grillScript.then(async (grill) => {
+        if (grill && version === preparationVersion && !reduced.matches
+          && await grill.preload(src) && version === preparationVersion) {
+          preparedGrill = grill;
+          preparedPhoto = src;
+        }
+      }).catch(() => {}).finally(() => {
+        imagePreload.remove();
+        grillPreparations.delete(src);
+      });
+      grillPreparations.set(src, preparation);
+    }
 
     function options() {
       const choices = window.VoodoSelection?.options || [];
@@ -160,6 +206,10 @@
 
     function showWinner() {
       const winner = game.winner;
+      const recipe = winner.kind.startsWith('b2-') ? 'steak'
+        : winner.kind === 'chicken' || winner.kind.startsWith('b1-') ? 'chicken' : 'beef';
+      const grillPhoto = grillPhotos[recipe];
+      prepareGrill(grillPhoto);
       const result = element('article', 'vx-battle-winner');
       const visual = element('div', 'vx-winner-visual');
       visual.append(burgerArt(winner.kind, `${winner.dish.name} sunumu`));
@@ -171,9 +221,43 @@
       const again = element('button', 'vx-action', 'Yeniden oyna');
       openBox.type = again.type = 'button';
       openBox.addEventListener('click', (event) => {
-        if (pendingWinner || event.detail > 1) return;
-        pendingWinner = winner.kind;
-        dialog.close();
+        if (pendingWinner || grillRun || event.detail > 1) return;
+        const openWinner = () => {
+          pendingWinner = winner.kind;
+          dialog.close();
+        };
+        const preparation = grillPreparations.get(grillPhoto);
+        const isPrepared = preparedPhoto === grillPhoto;
+        if ((!isPrepared && !preparation) || reduced.matches) {
+          openWinner();
+          return;
+        }
+        const done = () => {
+          if (grillRun !== done || !dialog.open) return;
+          clearTimeout(grillWait);
+          grillWait = undefined;
+          grillRun = undefined;
+          openWinner();
+        };
+        grillRun = done;
+        openBox.disabled = again.disabled = true;
+        const play = () => {
+          if (grillRun !== done || !dialog.open) return;
+          clearTimeout(grillWait);
+          grillWait = undefined;
+          const grill = preparedPhoto === grillPhoto ? preparedGrill : undefined;
+          if (!grill || reduced.matches) return done();
+          try {
+            if (grill.play({ dialog, winner, src: grillPhoto, done }) === false) done();
+          } catch {
+            done();
+          }
+        };
+        if (isPrepared) play();
+        else {
+          grillWait = setTimeout(play, 350);
+          preparation.then(() => { if (grillWait !== undefined) play(); });
+        }
       });
       again.addEventListener('click', (event) => {
         if (event.detail < 2 && start()) roundText.focus({ preventScroll: true });
@@ -231,16 +315,23 @@
     });
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
+      if (grillRun) {
+        clearTimeout(grillWait);
+        grillWait = undefined;
+        grillRun = undefined;
+        window.VoodoGrill?.cancel();
+      }
       if (pendingWinner) {
         const selected = pendingWinner;
         pendingWinner = undefined;
-        if (window.VoodoSelection?.show?.(selected)) {
+        if (window.VoodoSelection?.show?.(selected, { celebrate: true })) {
           stage.replaceChildren();
           return;
         }
         dialog.showModal();
         status.textContent = 'Kutu açılamadı. Yeniden deneyebilirsin.';
         status.hidden = false;
+        stage.querySelectorAll('.vx-winner-actions button').forEach((button) => { button.disabled = false; });
         stage.querySelector('.vx-action-primary').focus();
         return;
       }
@@ -387,6 +478,7 @@
       elapsed = 0;
       ready = false;
       const story = stories[index];
+      holder.dataset.storyLocation = String(index === stories.length - 1);
       const image = photo(null, story.alt, true);
       image.style.objectPosition = story.spot;
       function shown() {
@@ -434,6 +526,7 @@
     previous.addEventListener('click', () => show(index - 1));
     next.addEventListener('click', () => show(index + 1));
     dialog.addEventListener('close', () => {
+      if (dialog.open) return;
       stopClock();
       gesture = null;
       holder.replaceChildren();
